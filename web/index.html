@@ -1,63 +1,148 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>抽签工具（Excel 导入版）</title>
+  <title>抽签工具 - 云端联机版</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- 使用 CDN 引入 XLSX 库，用于解析 Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="app.css" />
 </head>
 <body>
   <div class="app">
     <header class="app-header">
-      <h1>抽签工具</h1>
-      <p>上传 Excel，选择列，然后在线抽签</p>
+      <h1>🎲 抽签工具</h1>
+      <p>上传 Excel，创建房间，群组联机抽签</p>
     </header>
 
-    <section class="card">
-      <h2>1. 上传 Excel 文件</h2>
-      <input id="file-input" type="file" accept=".xlsx,.xls" />
-      <p class="hint">建议第一行作为表头（列名），后面是待抽取的素材。</p>
-      <div id="file-info" class="info"></div>
-    </section>
-
-    <section class="card" id="column-section" style="display: none;">
-      <h2>2. 选择抽签列</h2>
-      <label for="column-select">选择包含素材的列：</label>
-      <select id="column-select"></select>
-      <div class="inline-info">
-        <span>总条目：<span id="total-count">0</span></span>
-        <span>剩余可抽：<span id="remaining-count">0</span></span>
+    <!-- 首页 -->
+    <section id="view-home" class="view">
+      <div class="home-grid">
+        <div class="card home-card" id="btn-create">
+          <div class="home-icon">🏠</div>
+          <h2>创建房间</h2>
+          <p>上传 Excel 素材，生成房间号邀请朋友加入</p>
+        </div>
+        <div class="card home-card" id="btn-join">
+          <div class="home-icon">🚪</div>
+          <h2>加入房间</h2>
+          <p>输入房间号加入已有的抽签房间</p>
+        </div>
       </div>
     </section>
 
-    <section class="card" id="draw-section" style="display: none;">
-      <h2>3. 抽签</h2>
-      <div class="controls">
-        <button id="draw-btn">开始抽签</button>
-        <button id="reset-btn" class="secondary">重置（重新洗牌）</button>
-        <label class="checkbox">
-          <input type="checkbox" id="allow-duplicate" />
-          <span>允许重复抽取</span>
+    <!-- 创建房间 -->
+    <section id="view-create" class="view" style="display:none;">
+      <div class="card">
+        <h2>创建房间</h2>
+        <label>你的昵称
+          <input id="create-name" type="text" placeholder="例如：小明" maxlength="20" />
         </label>
+        <label>房间名称（可选）
+          <input id="create-room-name" type="text" placeholder="给房间起个名字" maxlength="30" />
+        </label>
+        <label>上传 Excel 素材
+          <input id="create-file" type="file" accept=".xlsx,.xls" />
+        </label>
+        <p class="hint">使用第一个工作表，第一行为表头，从第二行开始是候选内容。</p>
+        <div id="create-file-info" class="info"></div>
+
+        <div id="create-column-section" style="display:none; margin-top: 10px;">
+          <label>选择素材所在列
+            <select id="create-column-select"></select>
+          </label>
+          <div class="inline-info">
+            <span>素材数：<span id="create-material-count">0</span></span>
+          </div>
+        </div>
+
+        <button id="btn-create-room" class="btn-full" disabled>创建房间</button>
+        <div id="create-msg" class="msg"></div>
       </div>
-      <div id="current-result" class="result">
-        <span class="placeholder">还没有结果，点击“开始抽签”试试。</span>
-      </div>
+      <button class="btn-back" id="btn-back-create">← 返回首页</button>
     </section>
 
-    <section class="card" id="history-section" style="display: none;">
-      <h2>抽签历史</h2>
-      <ul id="history-list"></ul>
+    <!-- 加入房间 -->
+    <section id="view-join" class="view" style="display:none;">
+      <div class="card">
+        <h2>加入房间</h2>
+        <label>房间号
+          <input id="join-code" type="text" placeholder="输入 6 位房间号" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center;" />
+        </label>
+        <label>你的昵称
+          <input id="join-name" type="text" placeholder="例如：小红" maxlength="20" />
+        </label>
+        <button id="btn-join-room" class="btn-full">加入房间</button>
+        <div id="join-msg" class="msg"></div>
+      </div>
+      <button class="btn-back" id="btn-back-join">← 返回首页</button>
+    </section>
+
+    <!-- 房间内 -->
+    <section id="view-room" class="view" style="display:none;">
+      <div class="room-header card">
+        <div class="room-title-row">
+          <div>
+            <h2 id="room-title">房间</h2>
+            <span class="room-code">房间号：<strong id="room-code-display"></strong></span>
+          </div>
+          <button id="btn-leave" class="secondary">离开房间</button>
+        </div>
+      </div>
+
+      <div class="room-grid">
+        <div class="card">
+          <h2>👥 成员 (<span id="member-count">0</span>)</h2>
+          <ul id="member-list" class="member-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>📦 素材状态</h2>
+          <div class="stat-row">
+            <div class="stat">
+              <span class="stat-num" id="total-materials">0</span>
+              <span class="stat-label">总素材</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="available-materials">0</span>
+              <span class="stat-label">剩余可用</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="host-controls" style="display:none;">
+        <h2>🎯 抽签控制</h2>
+        <div class="controls">
+          <button id="btn-draw" class="btn-big">🎲 开始本轮抽签</button>
+          <button id="btn-reset" class="secondary">🔄 重置素材</button>
+        </div>
+        <div id="draw-msg" class="msg"></div>
+      </div>
+
+      <div class="card" id="current-round" style="display:none;">
+        <h2>📋 本轮结果</h2>
+        <div class="round-summary" id="round-summary"></div>
+        <div class="table-wrapper">
+          <table id="result-table">
+            <thead><tr><th>成员</th><th>结果</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="my-result" id="my-result"></div>
+      </div>
+
+      <div class="card">
+        <h2>📜 抽签历史</h2>
+        <ul id="history-list" class="history-list"></ul>
+        <p class="placeholder" id="history-empty">还没有抽签记录</p>
+      </div>
     </section>
 
     <footer class="app-footer">
-      <p>此页面为静态网页，可直接放到任何网页服务器或网盘中，通过浏览器在线访问使用。</p>
+      <p>云端联机版 · 创建房间邀请朋友一起抽签</p>
     </footer>
   </div>
 
-  <script src="script.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
-
