@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>登录 / 注册演示</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Microsoft YaHei", sans-serif; background: #f6f8ff; margin: 0; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 16px 40px; }
+    .title { text-align: center; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .card { background: #fff; border: 1px solid rgba(148,163,184,.35); border-radius: 14px; box-shadow: 0 10px 30px rgba(15,23,42,.06); padding: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 18px; }
+    label { display:block; font-size: 13px; color: #334155; margin-top: 10px; position: relative; }
+    input { width: 100%; padding: 10px 12px; margin-top: 6px; border-radius: 10px; border: 1px solid rgba(148,163,184,.6); outline: none; }
+    input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+    button { margin-top: 14px; width: 100%; padding: 10px 12px; border-radius: 999px; border: 0; background: linear-gradient(135deg,#2563eb,#4f46e5); color:#fff; cursor:pointer; font-size:14px; }
+    .hint { font-size: 12px; color:#64748b; margin-top: 8px; }
+    .msg { margin-top: 10px; font-size: 13px; color:#0f172a; }
+    .msg.err { color: #dc2626; }
+    .msg.ok { color: #16a34a; }
+    .link { display:inline-block; margin-top:8px; font-size:13px; color:#2563eb; text-decoration:underline; cursor:pointer; }
+    .link:hover { color:#1d4ed8; }
+    .search { margin-top: 14px; display:flex; gap:8px; }
+    .search input { margin-top: 0; }
+    .search button { width: auto; padding: 10px 16px; margin-top: 0; }
+    pre { background:#0b1020; color:#e5e7eb; padding: 12px; border-radius: 12px; overflow:auto; }
+    .match-icon { position:absolute; right:12px; top:34px; font-size:16px; color:#16a34a; display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <h1 style="margin:0 0 6px;">登录 / 注册（MySQL 可检索演示）</h1>
+      <div class="hint">账号支持“用户名或邮箱”，密码至少 6 位；注册需用户名、邮箱、密码、确认密码；用户名不可重复。</div>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="loginCard">
+        <h2>登录</h2>
+        <label>账号（用户名或邮箱）
+          <input id="loginIdentifier" placeholder="例如：zhangsan 或 zhangsan@example.com" />
+        </label>
+        <label>密码（至少 6 位）
+          <input id="loginPassword" type="password" placeholder="******" />
+        </label>
+        <button id="btnLogin">登录</button>
+        <div id="loginMsg" class="msg"></div>
+        <a href="#" id="linkToRegister" class="link">没有账号？点击这里注册</a>
+      </section>
+
+      <section class="card" id="registerCard" style="display:none;">
+        <h2>注册</h2>
+        <label>用户名（不可重复）
+          <input id="regUsername" placeholder="2-50 位" />
+        </label>
+        <label>邮箱
+          <input id="regEmail" placeholder="name@example.com" />
+        </label>
+        <label>密码（至少 6 位）
+          <input id="regPassword" type="password" />
+        </label>
+        <label>确认密码
+          <span id="matchIcon" class="match-icon">✔</span>
+          <input id="regConfirmPassword" type="password" />
+        </label>
+        <button id="btnRegister">注册</button>
+        <div id="regMsg" class="msg"></div>
+        <a href="#" id="linkToLogin" class="link">已有账号？返回登录</a>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px;">
+      <h2>数据库检索（演示）</h2>
+      <div class="search">
+        <input id="searchQ" placeholder="输入用户名或邮箱关键字" />
+        <button id="btnSearch">搜索</button>
+      </div>
+      <div class="hint">会调用后端 `/api/users?q=...` 在 MySQL 中模糊检索。</div>
+      <pre id="searchResult">[]</pre>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const api = (path) => path;
+
+    function setMsg(el, text, type) {
+      el.textContent = text || "";
+      el.className = "msg" + (type ? (" " + type) : "");
+    }
+
+    // 邮箱格式：必须包含一个 @ 和一个点号 .，前后都不能是空，不能包含空格
+    // 正则含义：前半段非空白且不是 @，中间一个 @，再非空白且不是 @，中间一个 .，最后至少一个字符
+    function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v||"").trim()); }
+
+    // 切换 登录 / 注册 界面
+    const loginCard = $("loginCard");
+    const registerCard = $("registerCard");
+    $("linkToRegister").onclick = (e) => {
+      e.preventDefault();
+      loginCard.style.display = "none";
+      registerCard.style.display = "block";
+    };
+    $("linkToLogin").onclick = (e) => {
+      e.preventDefault();
+      registerCard.style.display = "none";
+      loginCard.style.display = "block";
+    };
+
+    // 密码和确认密码一致时显示打钩图标
+    function updateMatchIcon() {
+      const pw = $("regPassword").value;
+      const cpw = $("regConfirmPassword").value;
+      const icon = $("matchIcon");
+      if (!icon) return;
+      if (pw.length >= 6 && pw === cpw && cpw.length > 0) {
+        icon.style.display = "inline";
+      } else {
+        icon.style.display = "none";
+      }
+    }
+    $("regPassword").addEventListener("input", updateMatchIcon);
+    $("regConfirmPassword").addEventListener("input", updateMatchIcon);
+
+    $("btnLogin").onclick = async () => {
+      const identifier = $("loginIdentifier").value.trim();
+      const password = $("loginPassword").value;
+      if (!identifier) return setMsg($("loginMsg"), "请输入账号（用户名或邮箱）", "err");
+      if (password.length < 6) return setMsg($("loginMsg"), "密码至少 6 位", "err");
+
+      setMsg($("loginMsg"), "登录中...", "");
+      const r = await fetch(api("/api/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg($("loginMsg"), data.message || "登录失败", "err");
+      setMsg($("loginMsg"), "登录成功：" + JSON.stringify(data.user), "ok");
+    };
+
+    $("btnRegister").onclick = async () => {
+      const username = $("regUsername").value.trim();
+      const email = $("regEmail").value.trim();
+      const password = $("regPassword").value;
+      const confirmPassword = $("regConfirmPassword").value;
+
+      if (username.length < 2 || username.length > 50) return setMsg($("regMsg"), "用户名长度需 2-50 位", "err");
+      if (!isEmail(email)) return setMsg($("regMsg"), "邮箱格式不正确", "err");
+      if (password.length < 6) return setMsg($("regMsg"), "密码至少 6 位", "err");
+      if (password !== confirmPassword) return setMsg($("regMsg"), "两次密码不一致", "err");
+
+      setMsg($("regMsg"), "注册中...", "");
+      const r = await fetch(api("/api/register"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password, confirmPassword })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg($("regMsg"), data.message || "注册失败", "err");
+      setMsg($("regMsg"), "注册成功：userId=" + data.userId, "ok");
+    };
+
+    $("btnSearch").onclick = async () => {
+      const q = $("searchQ").value.trim();
+      const r = await fetch(api("/api/users?q=" + encodeURIComponent(q)));
+      const data = await r.json().catch(() => ({}));
+      $("searchResult").textContent = JSON.stringify(data.users || [], null, 2);
+    };
+  </script>
+</body>
+</html>
+

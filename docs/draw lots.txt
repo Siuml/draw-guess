@@ -1,0 +1,207 @@
+好的，我把“没说完”的这部分完整说清楚，顺便帮你串一下现在这个安卓方案的整体流程。  
+
+### 这个安卓程序会怎么工作（与你的需求一一对应）
+
+- **Excel 导入（房主端）**  
+  - 房主在手机上打开 APP → 选择“创建房间”。  
+  - 选择一个本地 Excel 文件（第一个工作表，第一行表头，第二行开始是素材）。  
+  - 程序在本地解析 Excel 第一列的非空内容，得到一个 `素材列表（List<String>）`。  
+  - 解析完成后，把这些素材上传到云端（Firebase Firestore）里，对应这个房间的 `materials` 集合。
+
+- **房间 & 成员（群组同步）**  
+  - 房主创建房间时，云端会生成一个 `roomId`（类似房间号），并记录房主的 `memberId`。  
+  - 房主把 `roomId` 发给其他人（微信/QQ/口头都行）。  
+  - 其他人打开 APP → 选“加入房间” → 输入 `roomId` 和自己的昵称 → 加入成功后，云端 `members` 里就会多一条成员记录。  
+  - 所有人手机上会实时监听房间的 `members` 列表和 `rounds` 抽签记录，实现“同时看到变化”。
+
+- **模式一：一人白板，其他人同一内容（真正的抽签逻辑）**  
+  每一轮由房主按“开始抽签”按钮触发，内部流程是：  
+
+  1. 在云端获取当前房间所有 **在线成员列表** `members`。  
+  2. 在 `materials` 里找出所有 `used == false` 的素材，得到 `availableMaterials`。  
+  3. 从 `availableMaterials` 中 **随机选出一条素材 `M`**。  
+  4. 在 `members` 中 **随机选出 1 个人** 作为 `blankMember`（白板）。  
+  5. 创建一条新的轮次记录 `round`，内容包括：  
+     - `materialId` / `materialText`（本轮选到的那条 Excel 文本）  
+     - `blankMemberId`（这轮是哪个人白板）  
+     - `createdAt` 时间戳  
+  6. 对每个成员写一条“个人结果”记录 `results/{memberId}`：  
+     - 若 `memberId == blankMemberId` → `{ type: "blank", text: "白板" }`  
+     - 否则 → `{ type: "content", text: materialText }`（都为同一条内容 `M`）  
+  7. 把这条素材 `M` 的 `used` 标记为 `true`，**下次抽签就不会再用到它**，直到你点击“重置素材”。  
+
+  所有成员的手机都在监听自己的 `results/{memberId}`，所以当房主抽完这一轮后：  
+  - 白板那个人的手机上会显示 **“白板/免签”**。  
+  - 其他人的手机上会显示 **同一条 Excel 文本内容**。  
+  → 这就实现了你说的“群组内同时抽，一人白板，其他人统一抽到同一内容”。
+
+- **历史记录和重置**  
+  - 每一轮都会存在 `rounds` 集合里，房间页面会显示轮次历史（内容+哪个人白板）。  
+  - 房主可以点“重置素材”，把 `materials.used` 全部改回 `false`，可以重新从头开始玩一轮。
+
+### 你现在要做什么才能跑起来
+
+1. **在 Firebase 控制台创建一个项目 + Android 应用**  
+   - 获取 `google-services.json` 文件。  
+2. **把 `google-services.json` 放到项目的 `app/` 目录下**，并在 `build.gradle` 里已经加好了 `com.google.gms.google-services` 插件和 Firestore 依赖。  
+3. 用 Android Studio 打开 `c:\Users\lenovo\Desktop\draw lots` 这个项目：  
+   - 同步 Gradle，连接真机或模拟器运行。  
+4. 在两台（或多台）安卓手机上都安装这个 APP：  
+   - 一台作为房主：创建房间 + 选 Excel + 开始抽签。  
+   - 其他手机：输入房间号加入，同步看到结果。  
+
+如果你愿意，下一步我可以：  
+- 详细写一份 **“从 0 配 Firebase + 跑这个项目”** 的中文步骤；  
+- 或者根据你实际的 Excel 模式（比如不是第一列、需要多列）再帮你定制解析逻辑。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+下面我按顺序帮你从 0 配好 Firebase，并在手机上跑起这个项目。  
+
+### 一、准备工作
+
+1. **安装 Android Studio**  
+   - 已安装则跳过。建议使用 **Android Studio Jellyfish / Koala 及以上**版本。  
+2. **用 Android Studio 打开项目**  
+   - 打开 `c:\Users\lenovo\Desktop\draw lots` 目录。  
+   - 选择 “Open an Existing Project”，点开后等 Gradle 同步完成（第一次可能比较久）。
+
+> 工程里已经配置好了大部分 Gradle 和 Firestore 依赖，你主要需要做的是：在 Firebase 控制台新建项目，添加 Android 应用，并把 `google-services.json` 放到 `app/` 目录下。
+
+---
+
+### 二、在 Firebase 控制台创建项目
+
+1. 打开浏览器访问 `https://console.firebase.google.com`，用你的 Google 账号登录。  
+2. 点击 **“Add project / 添加项目”**：  
+   - 项目名可以写：`DrawLots`（任意）。  
+   - 默认选项一路“下一步”即可（Google Analytics 可关可开）。  
+3. 创建成功后，进入这个 Firebase 项目首页。
+
+---
+
+### 三、在 Firebase 里添加 Android 应用
+
+1. 在 Firebase 项目首页，点击中间的 **Android 图标**（Add app）。  
+2. 填写信息（非常重要）：  
+   - **Android package name（包名）**：一定要填  
+     `com.example.drawlots`  
+     和项目 `app/build.gradle` 里 `applicationId` 保持一致。  
+   - App nickname：随便写，例如 `DrawLots Android`。  
+   - SHA-1 可以先空着，后面要用再配。  
+3. 点下一步，Firebase 会让你下载一个文件：  
+   - **`google-services.json`**。  
+
+4. 下载完成后：  
+   - 把 `google-services.json` 复制到项目的 `app` 目录下：  
+     `c:\Users\lenovo\Desktop\draw lots\app\google-services.json`  
+
+5. Firebase 向导的后面几步（添加依赖）你可以直接点“下一步 / 跳过”，因为工程里已经帮你写好了 Gradle 配置。
+
+---
+
+### 四、确认 Gradle & Manifest 配置（大致看一下）
+
+1. **根目录 `build.gradle`**（你现在的文件已经是 OK 的）：  
+   - 有这些内容即可（检查用）：  
+     - `classpath "com.android.tools.build:gradle:8.1.4"`  
+     - `classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"`  
+     - `classpath "com.google.gms:google-services:4.4.1"`  
+
+2. **`app/build.gradle`**：  
+   - 顶部 `plugins` 中包含：  
+     - `id "com.android.application"`  
+     - `id "org.jetbrains.kotlin.android"`  
+     - `id "com.google.gms.google-services"`  
+   - 依赖中包含：  
+     ```gradle
+     implementation platform("com.google.firebase:firebase-bom:32.7.0")
+     implementation "com.google.firebase:firebase-firestore-ktx"
+     ```
+   - 这些在工程里已经有了，只需确认。
+
+3. **`AndroidManifest.xml` 添加网络权限**（若还没加，请手动加上）：  
+   在 `<manifest>` 里、`<application>` 之前，加一行：  
+   ```xml
+   <uses-permission android:name="android.permission.INTERNET" />
+   ```
+
+---
+
+### 五、启用 Firestore 数据库
+
+1. 在 Firebase 控制台左侧导航中选择 **“Firestore Database”**。  
+2. 点击 **“Create database / 创建数据库”**。  
+3. 选择：  
+   - 模式：可以先用 **“测试模式”**（方便调试）。  
+   - 地区：选离你近的一个（比如 `asia-east1`），选哪个都能用。  
+4. 创建完成后，就有一个空的 Firestore 数据库，APP 运行时会自动往里面写 `rooms / members / materials / rounds` 等集合。
+
+> 注意：测试模式的安全规则默认 30 天后过期，到期后需要改成你自己的规则或重新打开。
+
+---
+
+### 六、用 Android Studio 跑起来
+
+1. 回到 Android Studio：  
+   - 确保右上角已经选中了 `app` 这个模块。  
+   - 点击 “Sync Project with Gradle Files”（Gradle 同步）。  
+2. 连接一台安卓手机（建议 Android 5.0 / API 21 以上，最好 8.0+）：  
+   - 手机打开 **开发者选项** → 开启 **USB 调试**。  
+3. 在 Android Studio 运行：  
+   - 选择设备 → 点击绿色的 **Run ▶**。  
+   - 等待编译和安装完成，手机上会出现 `Draw Lots` 应用。  
+
+---
+
+### 七、实际联机测试方式
+
+用 **两台手机**（或一个真机 + 一个模拟器）测试你需要的“群组同时抽，模式一”：
+
+1. **房主手机**：  
+   - 打开 APP → “创建房间（房主）”。  
+   - 选择一个 Excel 文件（第一个 Sheet，第一列为内容）。  
+   - 看到“已解析到 X 条素材”后，点“创建房间并上传素材”。  
+   - 记住弹出的房间号（roomId），用微信/QQ 发给其他人。
+
+2. **成员手机**：  
+   - 打开 APP → “加入房间（成员）”。  
+   - 输入房间号 + 自己的昵称 → 加入成功。  
+
+3. **开始模式一抽签**：  
+   - 房主进入房间界面，点击“开始抽签（一人白板，其他同内容）”。  
+   - 本轮：  
+     - 系统选出一条素材 `C`。  
+     - 随机一个人是“白板/免签”。  
+     - 其它所有人都是同一个 `C`。  
+   - 各自手机上，看到的：  
+     - 白板那个人：显示 “白板 / 免签”。  
+     - 其他人：显示同一条 Excel 内容。  
+
+4. **多轮测试**：  
+   - 再次点击“开始抽签” → 继续下一轮，素材不会重复用。  
+   - 点“重置素材”可以重新把所有 Excel 内容设为可用。
+
+---
+
+### 八、如果中途遇到问题
+
+你可以把下面几类信息发给我，我帮你具体排查：  
+
+- Android Studio 弹出的红色报错信息（截图或复制文字）。  
+- `Build` 面板里的错误（比如某个依赖下载失败、包名不一致等）。  
+- 手机上运行时的错误提示（例如“应用已停止”、“无法连接 Firebase”等）。  
+
+我可以再根据你碰到的具体错误，给出针对性的修改步骤。

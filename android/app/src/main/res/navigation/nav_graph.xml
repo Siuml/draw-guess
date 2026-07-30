@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.drawlots.ui.HomeFragment"
+        android:label="Draw Lots">
+        <action
+            android:id="@+id/action_home_to_create"
+            app:destination="@id/createRoomFragment" />
+        <action
+            android:id="@+id/action_home_to_join"
+            app:destination="@id/joinRoomFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/createRoomFragment"
+        android:name="com.example.drawlots.ui.CreateRoomFragment"
+        android:label="创建房间" >
+        <action
+            android:id="@+id/action_create_to_room"
+            app:destination="@id/roomFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/joinRoomFragment"
+        android:name="com.example.drawlots.ui.JoinRoomFragment"
+        android:label="加入房间" >
+        <action
+            android:id="@+id/action_join_to_room"
+            app:destination="@id/roomFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomFragment"
+        android:name="com.example.drawlots.ui.RoomFragment"
+        android:label="房间" />
+
+</navigation>
+
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/FirstFragment">
+
+    <fragment
+        android:id="@+id/FirstFragment"
+        android:name="com.example.drawlots.FirstFragment"
+        android:label="@string/first_fragment_label"
+        tools:layout="@layout/fragment_first">
+
+        <action
+            android:id="@+id/action_FirstFragment_to_SecondFragment"
+            app:destination="@id/SecondFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/SecondFragment"
+        android:name="com.example.drawlots.SecondFragment"
+        android:label="@string/second_fragment_label"
+        tools:layout="@layout/fragment_second">
+
+        <action
+            android:id="@+id/action_SecondFragment_to_FirstFragment"
+            app:destination="@id/FirstFragment" />
+    </fragment>
+</navigation>

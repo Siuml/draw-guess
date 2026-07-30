@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>抽签工具（Excel 导入版）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 使用 CDN 引入 XLSX 库，用于解析 Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>抽签工具</h1>
+      <p>上传 Excel，选择列，然后在线抽签</p>
+    </header>
+
+    <section class="card">
+      <h2>1. 上传 Excel 文件</h2>
+      <input id="file-input" type="file" accept=".xlsx,.xls" />
+      <p class="hint">建议第一行作为表头（列名），后面是待抽取的素材。</p>
+      <div id="file-info" class="info"></div>
+    </section>
+
+    <section class="card" id="column-section" style="display: none;">
+      <h2>2. 选择抽签列</h2>
+      <label for="column-select">选择包含素材的列：</label>
+      <select id="column-select"></select>
+      <div class="inline-info">
+        <span>总条目：<span id="total-count">0</span></span>
+        <span>剩余可抽：<span id="remaining-count">0</span></span>
+      </div>
+    </section>
+
+    <section class="card" id="draw-section" style="display: none;">
+      <h2>3. 抽签</h2>
+      <div class="controls">
+        <button id="draw-btn">开始抽签</button>
+        <button id="reset-btn" class="secondary">重置（重新洗牌）</button>
+        <label class="checkbox">
+          <input type="checkbox" id="allow-duplicate" />
+          <span>允许重复抽取</span>
+        </label>
+      </div>
+      <div id="current-result" class="result">
+        <span class="placeholder">还没有结果，点击“开始抽签”试试。</span>
+      </div>
+    </section>
+
+    <section class="card" id="history-section" style="display: none;">
+      <h2>抽签历史</h2>
+      <ul id="history-list"></ul>
+    </section>
+
+    <footer class="app-footer">
+      <p>此页面为静态网页，可直接放到任何网页服务器或网盘中，通过浏览器在线访问使用。</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

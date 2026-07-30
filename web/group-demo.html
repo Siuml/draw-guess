@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>群组抽签演示（模式一）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Excel 解析库，仅在本地浏览器使用，无需安装 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>群组抽签演示</h1>
+      <p>模式一：每轮随机 1 人白板，其余人同一条 Excel 内容（不重复使用）</p>
+    </header>
+
+    <section class="card">
+      <h2>1. 上传 Excel 素材</h2>
+      <input id="file-input" type="file" accept=".xlsx,.xls" />
+      <p class="hint">
+        约定：使用第一个工作表；第一行为表头，从第二行开始是候选内容；默认使用第一列。
+      </p>
+      <div id="file-info" class="info"></div>
+      <div class="inline-info">
+        <span>总素材数：<span id="total-materials">0</span></span>
+        <span>剩余可用：<span id="remaining-materials">0</span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 填写本房间成员</h2>
+      <p class="hint">一行一个名字，比如：张三、李四、小王……</p>
+      <textarea id="member-names" rows="6" placeholder="张三&#10;李四&#10;小王"></textarea>
+      <div class="inline-info">
+        <span>当前成员数：<span id="member-count">0</span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 进行模式一抽签</h2>
+      <div class="controls">
+        <button id="btn-start-round">开始本轮抽签</button>
+        <button id="btn-reset-materials" class="secondary">重置素材（全部可再次抽）</button>
+      </div>
+      <p class="hint">
+        本页面是逻辑演示：一次展示所有人的结果。真正多人联机版本，只要把同样的算法放到服务端，再按成员 ID 分发结果即可。
+      </p>
+      <div id="round-summary" class="info"></div>
+      <div class="table-wrapper">
+        <table id="current-table">
+          <thead>
+            <tr>
+              <th>成员</th>
+              <th>本轮结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="2" class="placeholder-cell">还没有开始抽签。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>历史轮次</h2>
+      <ul id="history-list"></ul>
+    </section>
+
+    <footer class="app-footer">
+      <p>这是一个本地 HTML 演示页面，适合先确认规则逻辑。之后可将同样逻辑迁移到 Android 或真正的后端联机环境。</p>
+    </footer>
+  </div>
+
+  <script src="group-demo.js"></script>
+</body>
+</html>
