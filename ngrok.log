@@ -1,0 +1,12 @@
+t=2026-07-30T13:50:28+0800 lvl=info msg="no configuration paths supplied"
+t=2026-07-30T13:50:28+0800 lvl=info msg="using configuration at default config path" path=C:\\Users\\lenovo\\AppData\\Local\\ngrok\\ngrok.yml
+t=2026-07-30T13:50:28+0800 lvl=info msg="open config file" path=C:\\Users\\lenovo\\AppData\\Local\\ngrok\\ngrok.yml err=nil
+t=2026-07-30T13:50:28+0800 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-07-30T13:50:28+0800 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-07-30T13:50:29+0800 lvl=info msg="client session established" obj=tunnels.session
+t=2026-07-30T13:50:29+0800 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-07-30T13:50:29+0800 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:5179 url=https://overbill-exile-economic.ngrok-free.dev
+t=2026-07-30T13:50:53+0800 lvl=info msg=start pg=/api/tunnels id=05d4e0cb53014c11
+t=2026-07-30T13:50:53+0800 lvl=info msg=end pg=/api/tunnels id=05d4e0cb53014c11 status=200 dur=26.6408ms
+t=2026-07-30T13:51:16+0800 lvl=info msg="join connections" obj=join id=60a26a472d38 l=127.0.0.1:5179 r=43.199.180.71:32882
+t=2026-07-30T13:51:16+0800 lvl=info msg="join connections" obj=join id=bcd1e7a50edb l=127.0.0.1:5179 r=43.199.180.71:32882
