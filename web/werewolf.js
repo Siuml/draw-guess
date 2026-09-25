@@ -218,6 +218,8 @@ function renderGame(room, players, me) {
   const showDiscuss = phase==="discussion";
   const showSpeak = phase==="discussion";
   const showResult = phase==="finished";
+  const isDead = !!me && me.alive === false;
+  const showDeadView = isDead && Array.isArray(me.all_roles) && phase !== "finished";
 
   WW("ww-vote-area").style.display = showVote?"block":"none";
   WW("ww-night-area").style.display = showNight?"block":"none";
@@ -225,6 +227,8 @@ function renderGame(room, players, me) {
   WW("ww-discussion-actions").style.display = showDiscuss?"block":"none";
   WW("ww-speak-order-card").style.display = showSpeak?"block":"none";
   WW("ww-result-card").style.display = showResult?"block":"none";
+  WW("ww-dead-view-card").style.display = showDeadView?"block":"none";
+  renderRoleRows("ww-dead-roles", showDeadView ? me.all_roles : null, roleNames);
   WW("ww-night-result").style.display = "none";
 
   if (showVote) renderVoteTargets(players);
@@ -387,17 +391,21 @@ WW("ww-btn-add-time").onclick = () => adjustDiscussion(30);
 WW("ww-btn-sub-time").onclick = () => adjustDiscussion(-30);
 
 // ====== Result ======
+function renderRoleRows(elId, rows, roleNames) {
+  const el = WW(elId); if (!el) return;
+  if (!Array.isArray(rows) || !rows.length) { el.innerHTML = ""; return; }
+  el.innerHTML = "<h3>所有身份：</h3>" + rows.map(p =>
+    '<div class="ww-all-role-row"><span>'+p.name+'</span><span>'+(roleNames[p.role]||p.role)+'</span></div>'
+  ).join("");
+}
+
 function renderResult(room, me) {
   const roleNames = { wolf:"🐺狼人", civilian:"👤平民", angel:"👼天使", blank:"📋白板" };
   let txt = room.winner==="blank"?"📋 白板获胜！":room.winner==="wolf"?"🐺 狼人阵营获胜！":"👤 平民阵营获胜！";
   if (me?.role===room.winner) txt += " 🎉 你赢了！";
   WW("ww-result-text").textContent = txt;
 
-  if (me?.all_roles) {
-    WW("ww-all-roles").innerHTML = "<h3>所有身份：</h3>" + me.all_roles.map(p =>
-      '<div class="ww-all-role-row"><span>'+p.name+'</span><span>'+(roleNames[p.role]||p.role)+'</span></div>'
-    ).join("");
-  }
+  renderRoleRows("ww-all-roles", me?.all_roles || null, roleNames);
   ["ww-vote-area","ww-night-area","ww-guess-area","ww-discussion-actions","ww-night-result"].forEach(id => WW(id).style.display="none");
   stopPolling();
 }
