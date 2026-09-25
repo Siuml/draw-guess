@@ -1,0 +1,11 @@
+test(REG): 新增 DEF-01~05 回归用例 run_regression.mjs
+
+影响范围: 仅新增 backend/auth-demo/qa/run_regression.mjs, 不改动任何源文件与既有断言。
+验证方式: node backend/auth-demo/qa/run_regression.mjs -> total=6 pass=5 fail=1。
+  REG-01 (DEF-01) 已死亡白板猜词被拒          通过
+  REG-02 (DEF-02) 猜词阶段白名单 setup/night 拒/ discussion 放行  通过
+  REG-03 (DEF-03) 特征化测试: 锁定 endgame 空转现状 通过(注释已标注待产品裁决后需更新预期)
+  REG-04 (DEF-04) 平票重投第2轮独立票池        通过
+  REG-05a(DEF-05) 并发推进意图语义 1x200+4x409 失败(实测未收敛, 见报告)
+  REG-05b(DEF-05) 同一阶段快照重放必须409       通过
+备注: 未为让测试变绿而改动 DEF-03 逻辑; REG-03 属 B 类待裁决(T-09)。

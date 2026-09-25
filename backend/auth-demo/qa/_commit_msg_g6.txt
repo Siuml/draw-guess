@@ -1,0 +1,8 @@
+chore(qa): 补入回滚/修复工具与基线锚点元数据
+
+影响范围: 仅新增 backend/auth-demo/qa/ 下的工具脚本与基线元数据, 不改动源文件。
+  apply-fixes.mjs        : 分组补丁器(锚点唯一性校验, 保持 LF 无 BOM)
+  restore-from-git.mjs   : L2 二次保险回滚路径(raw blob, 绕开 core.autocrlf)
+  baseline/GIT-ANCHOR.json: 记录基线 tag/commit/分支/已知限制
+验证方式: node qa/rollback.mjs --verify 与 node qa/restore-from-git.mjs --ref ww-baseline-20260925-50bd4c0
+备注: L1(qa/baseline/*.orig) 为权威还原点; L2 对 web/werewolf.html 非逐字节精确(autocrlf)。
