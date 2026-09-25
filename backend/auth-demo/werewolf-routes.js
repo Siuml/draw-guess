@@ -498,6 +498,7 @@ async function resolveVoting(room, db) {
   const votes = dbAll("SELECT target,COUNT(*) as cnt FROM ww_votes WHERE room_id=? AND round_num=? GROUP BY target ORDER BY cnt DESC", [room.id, room.round_num]);
   if (votes.length === 0) {
     if (room.phase === "voting") {
+      dbRun("DELETE FROM ww_votes WHERE room_id=? AND round_num=?", [room.id, room.round_num]);
       dbRun("UPDATE ww_rooms SET phase='voting2',phase_started_at=?,phase_duration=60000 WHERE id=?", [new Date().toISOString(), room.id]);
     } else {
       dbRun("UPDATE ww_rooms SET phase='night',phase_started_at=?,phase_duration=30000 WHERE id=?", [new Date().toISOString(), room.id]);
@@ -517,6 +518,7 @@ async function resolveVoting(room, db) {
     dbRun("UPDATE ww_rooms SET phase='night',phase_started_at=?,phase_duration=30000 WHERE id=?", [new Date().toISOString(), room.id]);
   } else {
     if (room.phase === "voting") {
+      dbRun("DELETE FROM ww_votes WHERE room_id=? AND round_num=?", [room.id, room.round_num]);
       dbRun("UPDATE ww_rooms SET phase='voting2',phase_started_at=?,phase_duration=60000 WHERE id=?", [new Date().toISOString(), room.id]);
     } else {
       dbRun("UPDATE ww_rooms SET phase='night',phase_started_at=?,phase_duration=30000 WHERE id=?", [new Date().toISOString(), room.id]);
