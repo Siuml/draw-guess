@@ -1,4 +1,4 @@
-﻿// 真实服务器端到端冒烟 (读取磁盘 DB 快照获取身份，仅只读)
+// 真实服务器端到端冒烟 (读取磁盘 DB 快照获取身份，仅只读)
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,8 +13,8 @@ const SQL = await initSqlJs();
 const readDb = () => new SQL.Database(fs.readFileSync(DBP));
 function q(sql, params = []) { const d = readDb(); const st = d.prepare(sql); if (params.length) st.bind(params); const out = []; while (st.step()) out.push(st.getAsObject()); st.free(); d.close(); return out; }
 
-const outFd = fs.openSync("G:/邹熙/darw/qa/real-server.out.log", "w");
-const errFd = fs.openSync("G:/邹熙/darw/qa/real-server.err.log", "w");
+const outFd = fs.openSync(path.join(CWD, "qa", "real-server.out.log"), "w");
+const errFd = fs.openSync(path.join(CWD, "qa", "real-server.err.log"), "w");
 const child = spawn(process.execPath, ["server.js"], { cwd: CWD, env: { ...process.env, PORT: String(PORT) }, stdio: ["ignore", outFd, errFd] });
 const steps = []; const step = (name, detail) => steps.push({ name, ...detail });
 const J = async (m, p, b) => { const r = await fetch(BASE + p, { method: m, headers: b ? { "content-type": "application/json" } : undefined, body: b ? JSON.stringify(b) : undefined }); let d = null; try { d = await r.json(); } catch (e) {} return { status: r.status, data: d }; };
@@ -55,6 +55,6 @@ const fme = (await J("GET", `/api/werewolf/rooms/${code}/me?name=${encodeURIComp
 step("结束后公开身份", { allRoles: fme.all_roles?.length });
 step("服务仍可响应", { status: (await J("GET", `/api/werewolf/rooms/${code}`)).status });
 child.kill(); await new Promise(r => setTimeout(r, 800));
-step("stderr 未捕获异常", { bytes: fs.statSync("G:/邹熙/darw/qa/real-server.err.log").size });
-console.log(JSON.stringify({ steps, stdout: fs.readFileSync("G:/邹熙/darw/qa/real-server.out.log", "utf8").trim() }, null, 1));
+step("stderr 未捕获异常", { bytes: fs.statSync(path.join(CWD, "qa", "real-server.err.log")).size });
+console.log(JSON.stringify({ steps, stdout: fs.readFileSync(path.join(CWD, "qa", "real-server.out.log"), "utf8").trim() }, null, 1));
 process.exit(0);

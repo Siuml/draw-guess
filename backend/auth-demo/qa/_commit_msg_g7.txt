@@ -1,0 +1,9 @@
+fix(QA): smoke-real.mjs 硬编码日志路径改为脚本目录相对路径
+
+问题: 原文 4 处使用 "G:/邹熙/darw/qa/real-server.{out,err}.log", 该目录不存在,
+      导致脚本自建立以来从未成功运行 (ENOENT, exit=1)。
+改动: 4 处路径改为 path.join(CWD, "qa", "real-server.{out,err}.log"); 不涉及任何断言/预期改动。
+影响范围: 仅 backend/auth-demo/qa/smoke-real.mjs。
+验证方式: node qa/smoke-real.mjs -> 15 步全部符合预期, stderr 0 字节。
+      覆盖: 静态资源 -> setup -> discussion -> voting -> endgame -> 天使杀白板 -> blank_guess
+            -> 白板猜对 blank_win -> finished -> 结束后公开身份 -> 服务仍可响应。
