@@ -436,6 +436,9 @@ export function setupWerewolfRoutes(app, deps) {
       const room = dbGet("SELECT * FROM ww_rooms WHERE code = ?", [req.params.code]);
       if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
       if (["finished", "waiting", "setup"].includes(room.phase)) return res.status(400).json({ ok: false, message: "当前阶段无法推进" });
+      const startedMs = room.phase_started_at ? new Date(room.phase_started_at).getTime() : 0;
+      const durationMs = room.phase_duration || 0;
+      if (startedMs > 0 && startedMs + durationMs - Date.now() > 0) return res.status(409).json({ ok: false, message: "阶段未结束" });
       const phaseKey = (room.phase || "") + "|" + (room.phase_started_at || "");
       const consumed = consumedPhaseKeys.get(room.id) || [];
       if (consumed.includes(phaseKey)) return res.status(409).json({ ok: false, message: "该阶段已推进" });
