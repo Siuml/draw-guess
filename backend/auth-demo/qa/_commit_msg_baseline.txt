@@ -1,0 +1,11 @@
+chore: 建立狼人杀基线锚点 (修复前状态)
+
+- 目标文件此前均为 UNTRACKED, 首次纳入版本控制 (git 无法还原未跟踪文件):
+  backend/auth-demo/werewolf-routes.js
+  web/werewolf.js
+  web/werewolf.html
+- 同步纳入 QA 工具链: backend/auth-demo/qa/ (验证脚本 run_a~run_f, smoke-real,
+  基线副本 baseline/, 回滚脚本 rollback.mjs, 基线清单 MANIFEST.json)
+- 基线标识: WW-BASELINE-20260925-50bd4c0
+- 影响范围: 无任何代码逻辑变更, 仅为版本控制入库
+- 验证方式: node backend/auth-demo/qa/rollback.mjs --verify => 3/3 与基线一致

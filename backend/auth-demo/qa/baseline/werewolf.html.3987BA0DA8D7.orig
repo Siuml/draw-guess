@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <title>🐺 狼人杀 · 联机版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" href="werewolf.css"/>
+</head>
+<body>
+<div class="werewolf-app">
+  <header class="ww-header">
+    <h1>🐺 狼人杀</h1>
+    <p>社交推理 · 联机对战</p>
+    <nav class="ww-nav"><a href="index.html">← 抽签工具</a> | <a href="werewolf-demo.html">📋 模拟演示</a></nav>
+  </header>
+
+  <!-- 首页 -->
+  <section id="ww-home" class="ww-view">
+    <div class="ww-home-grid">
+      <div class="ww-card ww-home-card" id="ww-btn-create">
+        <div class="ww-home-icon">🏠</div><h2>创建房间</h2><p>配置身份，生成房间号邀请朋友</p>
+      </div>
+      <div class="ww-card ww-home-card" id="ww-btn-join">
+        <div class="ww-home-icon">🚪</div><h2>加入房间</h2><p>输入房间号加入游戏</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 创建房间 -->
+  <section id="ww-create" class="ww-view" style="display:none">
+    <div class="ww-card">
+      <h2>创建房间</h2>
+      <label>你的昵称 <input id="ww-create-name" type="text" placeholder="例如：小明" maxlength="20"/></label>
+      <label>房间名称（可选） <input id="ww-create-room-name" type="text" placeholder="给房间起个名字" maxlength="30"/></label>
+      <div class="ww-role-config">
+        <h3>身份配置</h3>
+        <div class="ww-role-row"><span class="ww-role-label">🐺 狼人</span><button class="ww-count-btn" data-target="wolf" data-dir="-1">−</button><span class="ww-count" id="ww-wolf-count">1</span><button class="ww-count-btn" data-target="wolf" data-dir="1">+</button><span class="ww-role-hint">可选，可为0</span></div>
+        <div class="ww-role-row"><span class="ww-role-label">👤 平民</span><button class="ww-count-btn" data-target="civilian" data-dir="-1">−</button><span class="ww-count" id="ww-civilian-count">2</span><button class="ww-count-btn" data-target="civilian" data-dir="1">+</button><span class="ww-role-hint">必选 ≥1</span></div>
+        <div class="ww-role-row"><span class="ww-role-label">👼 天使</span><button class="ww-count-btn" data-target="angel" data-dir="-1">−</button><span class="ww-count" id="ww-angel-count">1</span><button class="ww-count-btn" data-target="angel" data-dir="1">+</button><span class="ww-role-hint">可选，可为0</span></div>
+        <div class="ww-role-row"><span class="ww-role-label">📋 白板</span><button class="ww-count-btn" data-target="blank" data-dir="-1">−</button><span class="ww-count" id="ww-blank-count">1</span><button class="ww-count-btn" data-target="blank" data-dir="1">+</button><span class="ww-role-hint">必选 ≥1</span></div>
+        <p class="ww-total-hint">总人数：<strong id="ww-total-count">5</strong></p>
+        <div class="ww-preset-btns">
+          <span class="ww-preset-label">推荐：</span>
+          <button class="ww-preset-btn" data-preset="5">5人局</button>
+          <button class="ww-preset-btn" data-preset="6">6人局</button>
+          <button class="ww-preset-btn" data-preset="7">7人局</button>
+          <button class="ww-preset-btn" data-preset="8">8人局</button>
+          <button class="ww-preset-btn" data-preset="pure">纯平民局</button>
+        </div>
+      </div>
+      <button id="ww-btn-create-room" class="ww-btn-full">创建房间</button>
+      <div id="ww-create-msg" class="ww-msg"></div>
+    </div>
+    <button class="ww-btn-back" id="ww-back-create">← 返回</button>
+  </section>
+
+  <!-- 加入房间 -->
+  <section id="ww-join" class="ww-view" style="display:none">
+    <div class="ww-card">
+      <h2>加入房间</h2>
+      <label>房间号 <input id="ww-join-code" type="text" placeholder="6位房间号" maxlength="6" style="text-transform:uppercase;letter-spacing:3px;font-size:1.2rem;text-align:center"/></label>
+      <label>你的昵称 <input id="ww-join-name" type="text" placeholder="例如：小红" maxlength="20"/></label>
+      <button id="ww-btn-join-room" class="ww-btn-full">加入房间</button>
+      <div id="ww-join-msg" class="ww-msg"></div>
+    </div>
+    <button class="ww-btn-back" id="ww-back-join">← 返回</button>
+  </section>
+
+  <!-- 房间 -->
+  <section id="ww-room" class="ww-view" style="display:none">
+    <!-- 房间头部 -->
+    <div class="ww-card ww-room-header">
+      <div style="flex:1">
+        <h2 id="ww-room-title">房间</h2>
+        <p style="margin:4px 0">房间号：<strong id="ww-room-code-display" style="color:#e94560;font-size:1.3rem;letter-spacing:3px"></strong></p>
+        <button id="ww-btn-copy-code" class="ww-secondary" style="font-size:.75rem;padding:4px 10px" onclick="navigator.clipboard.writeText(S.roomCode).then(()=>toast('已复制房间号!','success'))">📋 复制房间号</button>
+      </div>
+      <button id="ww-btn-leave" class="ww-secondary">离开</button>
+    </div>
+
+    <!-- 设词弹窗 -->
+    <div id="ww-word-modal" class="ww-modal-overlay" style="display:none">
+      <div class="ww-modal-box">
+        <h3 id="ww-word-modal-title">📝 设置词语</h3>
+        <p class="ww-modal-desc">输入四个词：狼人词、平民词、平民提示词、白板提示词</p>
+        <label>🐺 狼人词 <input id="ww-word-wolf" type="text" placeholder="狼人看到的词" maxlength="20"/></label>
+        <label>👤 平民词 <input id="ww-word-civilian" type="text" placeholder="平民看到的词" maxlength="20"/></label>
+        <label>💬 平民提示词 <input id="ww-word-civilian-hint" type="text" placeholder="白板看到的平民词提示" maxlength="20"/></label>
+        <label>📋 白板提示 <input id="ww-word-blank" type="text" placeholder="白板看到的提示词" maxlength="20"/></label>
+        <p class="ww-word-hint">💡 两个词应有衍生关系（近义词/同类词），白板提示用于伪装</p>
+        <button id="ww-btn-submit-words" class="ww-btn-full">提交并开始游戏</button>
+        <div id="ww-word-msg" class="ww-msg"></div>
+      </div>
+    </div>
+
+    <!-- 等待区域 -->
+    <div id="ww-waiting-area">
+      <div class="ww-card">
+        <h2>👥 当前成员 (<span id="ww-member-count">0</span>/<span id="ww-needed-count">5</span>)</h2>
+        <ul id="ww-member-list" class="ww-member-list"></ul>
+      </div>
+      <div class="ww-card" id="ww-waiting-host-controls" style="display:none">
+        <h2>🎮 房间控制</h2>
+        <p class="ww-waiting-hint">需要 <strong id="ww-waiting-needed">5</strong> 人（当前 <strong id="ww-waiting-current">0</strong> 人）</p>
+        <button id="ww-btn-start" class="ww-btn-big" disabled>🎯 开始游戏</button>
+        <div id="ww-start-msg" class="ww-msg"></div>
+      </div>
+    </div>
+
+    <!-- 游戏区域 -->
+    <div id="ww-game-area" style="display:none">
+      <div class="ww-card ww-phase-card">
+        <span class="ww-phase-badge" id="ww-phase-badge">讨论</span>
+        <div class="ww-phase-timer" id="ww-phase-timer">3:00</div>
+        <p class="ww-phase-desc" id="ww-phase-desc"></p>
+        <p class="ww-round-info">第 <span id="ww-round-num">1</span> 轮</p>
+      </div>
+
+      <div class="ww-card" id="ww-speak-order-card" style="display:none">
+        <h2>🎤 发言顺序</h2>
+        <p class="ww-current-speaker" id="ww-current-speaker"></p>
+        <ol id="ww-speak-order-list" class="ww-speak-order-list"></ol>
+        <button id="ww-btn-next-speaker" class="ww-btn-full">✅ 结束发言，下一位</button>
+      </div>
+
+      <div class="ww-card" id="ww-my-role-card">
+        <h2>🔮 你的身份</h2>
+        <p class="ww-my-role-name" id="ww-my-role-name">???</p>
+        <p class="ww-my-word" id="ww-my-word"></p>
+      </div>
+
+      <div class="ww-card">
+        <h2>👥 玩家 (<span id="ww-player-count">0</span>人存活)</h2>
+        <ul id="ww-player-list" class="ww-player-list"></ul>
+      </div>
+
+      <div class="ww-card" id="ww-vote-area" style="display:none">
+        <h2>🗳️ 投票</h2>
+        <p class="ww-vote-hint">选择要投票出局的玩家（不能投自己）</p>
+        <div id="ww-vote-targets" class="ww-vote-targets"></div>
+        <div id="ww-vote-msg" class="ww-msg"></div>
+      </div>
+
+      <div class="ww-card" id="ww-night-area" style="display:none">
+        <h2>🌙 黑夜行动</h2>
+        <p class="ww-night-hint" id="ww-night-hint"></p>
+        <div class="ww-night-controls">
+          <select id="ww-kill-target" class="ww-select"><option value="">选择目标...</option></select>
+          <button id="ww-btn-kill" class="ww-btn-danger">🔪 行动</button>
+        </div>
+        <div id="ww-night-msg" class="ww-msg"></div>
+      </div>
+
+      <div class="ww-card" id="ww-guess-area" style="display:none">
+        <h2>📋 猜词（白板专属）</h2>
+        <p class="ww-guess-hint">猜对狼人词和平民词即可获胜！（猜错则死亡）</p>
+        <label>🐺 狼人词 <input id="ww-guess-wolf" type="text" placeholder="猜测狼人词" maxlength="20"/></label>
+        <label>👤 平民词 <input id="ww-guess-civilian" type="text" placeholder="猜测平民词" maxlength="20"/></label>
+        <button id="ww-btn-guess" class="ww-btn-full">提交猜测</button>
+        <div id="ww-guess-msg" class="ww-msg"></div>
+      </div>
+
+      <div class="ww-card" id="ww-discussion-actions" style="display:none">
+        <div id="ww-host-actions" style="display:none">
+          <button id="ww-btn-add-time" class="ww-secondary">⏱ +30秒</button>
+          <button id="ww-btn-sub-time" class="ww-secondary">⏱ -30秒</button>
+          <button id="ww-btn-end-discussion" class="ww-secondary">⏩ 提前结束讨论（房主）</button>
+        </div>
+      </div>
+
+      <div class="ww-card" id="ww-night-result" style="display:none">
+        <h2>💀 黑夜结算</h2>
+        <div id="ww-night-deaths"></div>
+      </div>
+
+      <div class="ww-card" id="ww-result-card" style="display:none">
+        <h2>🏆 游戏结束</h2>
+        <p class="ww-result-text" id="ww-result-text"></p>
+        <div id="ww-all-roles"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="ww-footer"><p>狼人杀联机版 · 每人只能看到自己的身份</p></footer>
+</div>
+<script src="werewolf.js"></script>
+</body>
+</html>
