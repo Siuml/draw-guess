@@ -19,6 +19,9 @@ const child = spawn(process.execPath, ["server.js"], { cwd: CWD, env: { ...proce
 const steps = []; const step = (name, detail) => steps.push({ name, ...detail });
 const J = async (m, p, b) => { const r = await fetch(BASE + p, { method: m, headers: b ? { "content-type": "application/json" } : undefined, body: b ? JSON.stringify(b) : undefined }); let d = null; try { d = await r.json(); } catch (e) {} return { status: r.status, data: d }; };
 const aliveOf = (players) => players.filter(p => p.alive).map(p => p.name);
+// 真实客户端仅在 remaining<=0 时调用 advance (web/werewolf.js:124,270);
+// DEF-21 时间守卫生效后, 冒烟脚本必须按此建模, 否则请求会被正确地拒绝。
+async function waitExpire(code, maxMs = 75000) { const t0 = Date.now(); while (Date.now() - t0 < maxMs) { const r = await J("GET", `/api/werewolf/rooms/${code}`); const rem = r.data?.room?.phase_remaining; if (rem !== undefined && rem <= 0) return { waitedMs: Date.now() - t0 }; await new Promise(rr => setTimeout(rr, 1000)); } return { waitedMs: Date.now() - t0, timeout: true }; }
 
 async function waitUp(ms = 30000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const r = await fetch(BASE + "/api/werewolf/rooms/NOPE"); if (r.status) return true; } catch (e) {} await new Promise(r => setTimeout(r, 400)); } return false; }
 
@@ -41,10 +44,12 @@ step("设词", await J("POST", `/api/werewolf/rooms/${code}/set-words`, { name: 
 step("结束讨论", await J("POST", `/api/werewolf/rooms/${code}/end-discussion`, { name: names[0] }));
 let players = (await J("GET", `/api/werewolf/rooms/${code}`)).data.players;
 for (const n of aliveOf(players)) await J("POST", `/api/werewolf/rooms/${code}/vote`, { name: n, target: wolf });
+step("等待投票计时到期", await waitExpire(code));
 await J("POST", `/api/werewolf/rooms/${code}/advance-phase`);
 let room = (await J("GET", `/api/werewolf/rooms/${code}`)).data.room;
 step("投票结算", { phase: room.phase, winner: room.winner, expected: "endgame" });
 step("终局天使杀白板", await J("POST", `/api/werewolf/rooms/${code}/kill`, { name: angel, target: blank }));
+step("等待终局计时到期", await waitExpire(code));
 await J("POST", `/api/werewolf/rooms/${code}/advance-phase`);
 room = (await J("GET", `/api/werewolf/rooms/${code}`)).data.room;
 step("触发白板猜词", { phase: room.phase, pending: room.pending_blank_name, expected: "blank_guess" });

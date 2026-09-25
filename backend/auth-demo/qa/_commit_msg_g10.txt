@@ -1,0 +1,10 @@
+fix(QA): smoke-real.mjs 按真实客户端时序等待阶段到期后再推进
+
+原因: DEF-21 时间守卫生效后, "阶段未到期就 advance" 会被正确拒绝。原冒烟脚本在
+      结束讨论后立即 advance, 导致 投票结算 落在 voting(而非 endgame)、天使杀白板 400、
+      猜词在 voting 阶段触发 —— 这是脚本未建模真实客户端行为所致(web/werewolf.js:124,270
+      仅在 phase_remaining<=0 时调用 advance), 不是产品缺陷。
+改动: 新增 waitExpire() 轮询 phase_remaining<=0; 在两次 advance 前各插入一次等待。
+影响范围: 仅 backend/auth-demo/qa/smoke-real.mjs, 未改任何源文件与断言。
+验证方式: node qa/smoke-real.mjs -> 17 步全部符合预期(等待 60.7s + 30.3s), stderr 0 字节,
+      完整走通 setup->discussion->voting->endgame->blank_guess->finished。
