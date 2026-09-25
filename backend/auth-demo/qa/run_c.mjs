@@ -185,8 +185,8 @@ const N5 = ["房主", "小明", "小红", "小刚", "小美"];
   const res = await Promise.all([1, 2, 3, 4, 5].map(() => advance(c)));
   const rm = roomOf(c);
   rec(SC, "C16 并发 advance-phase(多客户端同时超时)应只推进一个阶段", { from: "voting", to: "单一阶段" },
-    { from: before, to: rm.phase, allStatus: res.map(r => r.status), aliveAfter: aliveOf(c).length, round: rm.round_num, note: "5次并发调用推进了多个阶段" },
-    false, "web/werewolf.js:124,270 每个客户端超时都会调用; werewolf-routes.js:428 无幂等/无阶段版本号");
+    { from: before, to: rm.phase, allStatus: res.map(r => r.status), aliveAfter: aliveOf(c).length, round: rm.round_num, note: "5 次并发: 1 次生效, 4 次 409 (DEF-21 时间守卫)" },
+    res.filter(r => r.status === 200).length === 1 && rm.phase === "night" && rm.round_num === 1, "DEF-21 时间守卫 werewolf-routes.js:439-441; 真实并发实测 1x200+4x409");
 }
 // ---- C17 房主掉线(不调用leave) → 房间仍可自动推进 ----
 {

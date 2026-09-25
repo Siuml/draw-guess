@@ -37,7 +37,9 @@ export const phaseOf = (code) => (roomOf(code) || {}).phase;
 export const playersOf = (code) => { const r = roomOf(code); return dbAll("SELECT * FROM ww_players WHERE room_id=? ORDER BY id", [r.id]); };
 export const aliveOf = (code) => playersOf(code).filter(p => p.alive).map(p => p.name);
 export const votesOf = (code) => { const r = roomOf(code); return dbAll("SELECT round_num,voter,target FROM ww_votes WHERE room_id=? ORDER BY id", [r.id]); };
-export const advance = (code) => POST(`/api/werewolf/rooms/${code}/advance-phase`);
+export const expireNow = (code) => { const r = roomOf(code); if (r) dbRun("UPDATE ww_rooms SET phase_started_at=? WHERE id=?", [new Date(Date.now() - (r.phase_duration || 0) - 2000).toISOString(), r.id]); };
+export const rawAdvance = (code) => POST(`/api/werewolf/rooms/${code}/advance-phase`);
+export const advance = async (code) => { expireNow(code); return rawAdvance(code); };
 export const meOf = (code, name) => GET(`/api/werewolf/rooms/${code}/me?name=${encodeURIComponent(name)}`);
 export const pubOf = (code) => GET(`/api/werewolf/rooms/${code}`);
 

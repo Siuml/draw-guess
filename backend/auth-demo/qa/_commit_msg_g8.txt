@@ -1,0 +1,12 @@
+fix(DEF-21): advance-phase 增加阶段未到期守卫 (修法A)
+
+背景: 组3A 的 consumedPhaseKeys 幂等键以 phase|phase_started_at 为键, 但 Node 单线程下
+      处理器内 await 均为 microtask, 每个请求完整跑完才轮到下一个 -> 请求被完全串行化 ->
+      后到请求读到的已是"新阶段", 键永不复用 -> 守卫在真实并发/重复提交下从未命中。
+改动: werewolf-routes.js:439-441 新增 3 行, 按 phase_started_at + phase_duration 实时计算剩余,
+      剩余 > 0 返回 409 "阶段未结束"; 剩余 <= 0 正常推进。
+      边界: phase_started_at 为空或 phase_duration 为 0 的老房间视为"已到期" -> 放行(不死锁)。
+      adjust-discussion 以 now 重设 phase_started_at, 故 +30/-30 后公式仍正确, 不误拒。
+影响范围: 仅 backend/auth-demo/werewolf-routes.js (+3 行), 未改接口契约, 未改前端, 零 schema 变更。
+验证方式: 真实并发实测 5 次并发 advance-phase -> [200,409,409,409,409], 只推进 1 次;
+      全量复跑 93 项 = 79 通过 / 14 失败, 无 PASS->FAIL; C16/D5/REG-05a 三条转通过。

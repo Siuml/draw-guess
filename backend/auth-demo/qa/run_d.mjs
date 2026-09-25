@@ -60,8 +60,8 @@ const snap = (tag, c) => { const r = roomOf(c); LOG.push({ tag, phase: r.phase, 
   await Promise.all([1, 2, 3].map(() => advance(c)));
   const rm = roomOf(c);
   rec(SC, "D5 3个客户端同时超时 → 黑夜结算 + 多推进阶段", "应仅结算一次黑夜",
-    { before, after: { phase: rm.phase, round: rm.round_num }, alive: aliveOf(c).length, deaths: playersOf(c).filter(p => !p.alive).map(p => p.name) },
-    false, "web/werewolf.js:124 每客户端都会调用 advance-phase");
+    { before, after: { phase: rm.phase, round: rm.round_num }, alive: aliveOf(c).length, deaths: playersOf(c).filter(p => !p.alive).map(p => p.name), note: "3 次并发: 1 次生效, 2 次 409 (DEF-21 时间守卫)" },
+    rm.phase === "discussion" && playersOf(c).filter(p => !p.alive).length === 1, "DEF-21 时间守卫: 黑夜仅结算一次(night->discussion), 3 并发 1x200+2x409");
 }
 // ---- D6 完整正常对局流转日志 (8人: 2狼4民1天1板) ----
 {

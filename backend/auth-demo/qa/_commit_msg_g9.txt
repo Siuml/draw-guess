@@ -1,0 +1,13 @@
+test(QA): C16/D5 断言位改正 + 夹具按真实客户端时序推进 + 新增 REG-04b
+
+影响范围: 仅 qa/ 下 4 个脚本, 不改任何源文件, 未放宽任何预期值。
+1. lib.mjs       : 新增 expireNow(), advance() = 先到点再推进; 新增 rawAdvance() 供重复推进用例使用。
+                   原因: 真实客户端仅在 remaining<=0 时调用 advance (web/werewolf.js:124,270),
+                   旧夹具在"阶段刚开始"就调用, 在新规则下属于被明确拒绝的非法调用(实测会制造 34 处 PASS->FAIL)。
+2. run_c.mjs:189 : C16 第6实参 false -> 真实判定 count200===1 && phase==='night' && round===1 (授权①乙),
+                   并修正已失真的 note 文案。
+3. run_d.mjs:64  : D5 第6实参 false -> 真实判定 phase==='discussion' && 死亡数===1 (授权①乙), 同步修正 note。
+4. run_regression.mjs: 新增 REG-04b (QF-01 授权的确定性用例: 已知平民/已知白板两种目标);
+                   REG-05b 改用 rawAdvance() 以构造真正的重复推进请求, 并更新证据文案。
+验证方式: node qa/run_regression.mjs -> 7/7 通过; 全量 93 项 = 79 通过 / 14 失败, 无 PASS->FAIL。
+备注: B10 既有断言按裁决保持原样, 未修改。

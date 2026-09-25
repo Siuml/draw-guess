@@ -6,7 +6,7 @@
 //       REG-05a 为「意图语义」测试, 当前为红(实测未收敛, 见报告 DEF-05 部分修复)。
 //       REG-05b 为「机制」测试, 验证组3A 幂等键代码路径有效。
 // ============================================================================
-import { rec, dump, finish, openGame, roomOf, playersOf, aliveOf, endDiscussion, vote, kill, guess, advance, votesOf, dbRun, POST } from "./lib.mjs";
+import { rec, dump, finish, openGame, roomOf, playersOf, aliveOf, endDiscussion, vote, kill, guess, advance, rawAdvance, votesOf, dbRun, POST } from "./lib.mjs";
 const SC = "REG";
 const N6 = ["\u970D", "\u7532", "\u4E59", "\u4E19", "\u4E01", "\u620A"];
 const N7 = ["\u623F\u4E3B", "A", "B", "C", "D", "E", "F"];
@@ -97,7 +97,49 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
     ph === "voting2" && afterTie === 0 && poolR2 === 2 && dead.length === 1 && dead[0] === T,
     "DEF-04 组2: werewolf-routes.js:508,528 DELETE FROM ww_votes WHERE room_id=? AND round_num=?");
 }
-// ---------------- REG-05a (DEF-05): 并发/重复提交推进的【意图语义】 ----------------
+// ---------------- REG-04b (QF-01): B10 场景的确定性版本 ----------------
+// B10 既有断言依赖随机角色: 当第 2 轮被投出者恰为白板时, 规则要求进入 blank_guess(§7.1),
+// B10 因此抖动(实测 9 次运行中 1 次失败)。本条不依赖随机角色, 用「已知平民」「已知白板」两种
+// 目标分别锁定两种规范行为, 作为 B10 的确定性替代覆盖。
+// 按本轮裁决: B10 既有断言保持原样, 不修改。
+{
+  // (a) 第2轮目标 = 已知平民 → 出局 + 进入黑夜
+  const g = await openGame({ wolf: 1, civ: 3, angel: 1, blank: 1 }, N6);
+  const c = g.code, civs = g.byRole("civilian");
+  const T = civs[0], U = civs[1];
+  const others = aliveOf(c).filter(n => n !== T && n !== U);
+  await endDiscussion(c, g.host);
+  await vote(c, others[0], T); await vote(c, others[1], T);
+  await vote(c, others[2], U); await vote(c, others[3], U);
+  await vote(c, T, U); await vote(c, U, T);              // 3:3 平票
+  await advance(c);                                      // -> voting2
+  await vote(c, others[2], T); await vote(c, others[3], T);
+  await advance(c);
+  const rmA = roomOf(c);
+  const deadA = playersOf(c).filter(p => !p.alive).map(p => p.name);
+
+  // (b) 第2轮目标 = 已知白板 → 触发猜词(不死不出局)
+  const g2 = await openGame({ wolf: 1, civ: 3, angel: 1, blank: 1 }, N6);
+  const c2 = g2.code, civs2 = g2.byRole("civilian"), bl2 = g2.byRole("blank")[0];
+  const T2 = civs2[0], U2 = civs2[1];
+  const others2 = aliveOf(c2).filter(n => n !== T2 && n !== U2);
+  const voters2 = others2.filter(n => n !== bl2);         // 避免对白板自投(400)
+  await endDiscussion(c2, g2.host);
+  await vote(c2, others2[0], T2); await vote(c2, others2[1], T2);
+  await vote(c2, others2[2], U2); await vote(c2, others2[3], U2);
+  await vote(c2, T2, U2); await vote(c2, U2, T2);         // 3:3 平票
+  await advance(c2);                                      // -> voting2
+  await vote(c2, voters2[0], bl2); await vote(c2, voters2[1], bl2);
+  await advance(c2);
+  const rmB = roomOf(c2);
+  const bl2Alive = playersOf(c2).find(p => p.name === bl2).alive;
+
+  rec(SC, "REG-04b [确定性] 平票重投目标为已知平民->出局进黑夜; 目标为已知白板->进 blank_guess",
+    { civilianTarget: { dead: [T], phase: "night" }, blankTarget: { phase: "blank_guess", blankAlive: 1 } },
+    { civilianTarget: { dead: deadA, phase: rmA.phase }, blankTarget: { phase: rmB.phase, blankAlive: bl2Alive } },
+    deadA.length === 1 && deadA[0] === T && rmA.phase === "night" && rmB.phase === "blank_guess" && bl2Alive === 1,
+    "QF-01: B10 抖动根因(目标为白板时按 §7.1 进猜词)属规范行为; werewolf-routes.js:505,519-521");
+}// ---------------- REG-05a (DEF-05): 并发/重复提交推进的【意图语义】 ----------------
 // 计时器到点后多个客户端同时 POST advance-phase(web/werewolf.js:124,270,278 为唯一调用方),
 // 期望: 恰好 1 个 200, 其余 409, 且只推进一个阶段(voting -> night), 轮次不变。
 // 【实测未收敛】见报告 DEF-05「部分修复」。
@@ -130,13 +172,13 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
   const afterR1 = snap(c);
   dbRun("UPDATE ww_rooms SET phase=?, phase_started_at=? WHERE id=?", [s0.phase, s0.ts, room.id]);
   const replayBefore = snap(c);
-  const r2 = await advance(c);
+  const r2 = await rawAdvance(c);   // 绕开 expireNow: 构造真正的"重复/迟到推进"请求
   const replayAfter = snap(c);
   rec(SC, "REG-05b [机制] 携带同一(phase, phase_started_at)快照的重复推进请求必须 403/409 拒绝且不产生二次结算",
     { r1: 200, r2: 409, noDoubleResolve: true },
     { r1: r1.status, r2: r2.status, msg: r2.data?.message, stateUnchanged: JSON.stringify(replayBefore) === JSON.stringify(replayAfter), afterR1 },
     r1.status === 200 && r2.status === 409 && JSON.stringify(replayBefore) === JSON.stringify(replayAfter),
-    "DEF-05 组3A: werewolf-routes.js:441 return 409; 仅验证守卫代码路径, 不代表真实并发已收敛");
+    "DEF-21 时间守卫(werewolf-routes.js:439-441)优先于组3A 幂等键; 本条验证重复推进被拒且无二次结算");
 }
 console.log(JSON.stringify(dump(), null, 1));
 finish();
