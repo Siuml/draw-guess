@@ -409,6 +409,9 @@ export function setupWerewolfRoutes(app, deps) {
       if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
       const player = dbGet("SELECT * FROM ww_players WHERE room_id=? AND name=?", [room.id, name]);
       if (!player || player.role !== "blank") return res.status(403).json({ ok: false, message: "仅白板可猜词" });
+      if (!player.alive) return res.status(403).json({ ok: false, message: "已死亡无法猜词" });
+      const GUESS_PHASES = ["discussion", "voting", "voting2", "endgame", "blank_guess"];
+      if (!GUESS_PHASES.includes(room.phase)) return res.status(403).json({ ok: false, message: "当前阶段无法猜词" });
       if (room.phase === "blank_guess" && room.pending_blank_name && room.pending_blank_name !== name) return res.status(403).json({ ok: false, message: "等待指定白板猜词" });
       if (!guess_wolf || !guess_civilian) return res.status(400).json({ ok: false, message: "请填写两个词" });
       const correct = guess_wolf.trim() === room.wolf_word && guess_civilian.trim() === room.civilian_word;
