@@ -18,6 +18,7 @@ export function setupWerewolfRoutes(app, deps) {
 
   // Lazy init tables on first API call
   let tablesReady = false;
+  const consumedPhaseKeys = new Map();
   async function ensureTables() {
     if (tablesReady) return;
     const db = await getDb();
@@ -435,6 +436,12 @@ export function setupWerewolfRoutes(app, deps) {
       const room = dbGet("SELECT * FROM ww_rooms WHERE code = ?", [req.params.code]);
       if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
       if (["finished", "waiting", "setup"].includes(room.phase)) return res.status(400).json({ ok: false, message: "当前阶段无法推进" });
+      const phaseKey = (room.phase || "") + "|" + (room.phase_started_at || "");
+      const consumed = consumedPhaseKeys.get(room.id) || [];
+      if (consumed.includes(phaseKey)) return res.status(409).json({ ok: false, message: "该阶段已推进" });
+      consumed.push(phaseKey);
+      if (consumed.length > 8) consumed.shift();
+      consumedPhaseKeys.set(room.id, consumed);
       await handlePhaseAdvance(room, db);
       saveDb();
       res.json({ ok: true });
