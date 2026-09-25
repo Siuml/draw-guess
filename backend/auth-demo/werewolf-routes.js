@@ -71,7 +71,7 @@ export function setupWerewolfRoutes(app, deps) {
         const sp = { name: p.name, alive: !!p.alive, is_host: !!p.is_host, role: "???" };
         if (phase === "finished") sp.role = p.role;
         else if (phase !== "waiting" && phase !== "setup") {
-          if (!p.alive && p.role === "wolf") sp.role = p.role;
+          if (!p.alive && (p.role === "wolf" || p.role === "blank")) sp.role = p.role;
         }
         return sp;
       });
@@ -114,7 +114,7 @@ export function setupWerewolfRoutes(app, deps) {
         is_word_setter: false,
         all_roles: null,
         dead_players: allPlayers.filter(p => !p.alive).map(p => ({
-          name: p.name, role: p.role === "wolf" ? p.role : "???"
+          name: p.name, role: (p.role === "wolf" || p.role === "blank") ? p.role : "???"
         }))
       };
 
@@ -124,7 +124,7 @@ export function setupWerewolfRoutes(app, deps) {
         if (room.angel_count === 0 && player.is_host) me.is_word_setter = true;
       }
 
-      if (phase === "finished") {
+      if (phase === "finished" || !player.alive) {
         me.all_roles = allPlayers.map(p => ({ name: p.name, role: p.role }));
       }
 
