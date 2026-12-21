@@ -56,8 +56,8 @@
 - [x] **P1-W12** `smoke-real.mjs` 按真实客户端时序等待阶段到期后再推进 — `f82959b`（2026-09-25）
 - [x] **P1-W13** 修复 DEF-08 前端：为出局玩家渲染全场身份视图，活人视图保持不可见 — `6870234`（2026-09-25）
 - [x] **P1-W14** 新增 GUARD-01 DEF-08 前端守卫用例 `run_guards.mjs` — `483e97c`（2026-09-25）
-- [ ] **P1-W15** 确认并合并分支 `codex/werewolf-fix-def-01-02-04-05-06` 到 `main`（待回归复验通过且 Barry 确认）
-- [ ] **P1-W16** 复核 `REG-05a`（DEF-05 部分修复备注）与 `DEF-03`（`run_regression.mjs` 注释标明上游裁决暂不修复）
+- [x] **P1-W15** 确认并合并分支 `codex/werewolf-fix-def-01-02-04-05-06` 到 `main`（已 Fast-forward 至 `6b9505e`，未 push）
+- [x] **P1-W16** 复核 `REG-05a` 与 `DEF-03` — 已在对齐版 `run_regression.mjs` 中实测通过（7/7 PASS）
 
 ### P2 增强能力
 
