@@ -10,7 +10,7 @@
   - 修改：`cloudflare/wrangler.jsonc`、`docs/changelog.md`
 - **修改内容与原因：** 按 Barry 要求恢复全部网址访问能力（`workers_dev: true`、`preview_urls: true`，以及 `/draw.html`、`/werewolf.html` 直接输入完整网址可访问），同时保持 `https://824917.xyz/` 首页不提供任何可点击跳转链接（[web/index.html](file:///g:/邹熙/darw/web/index.html) 维持无 `.nav-links` 状态）。
 - **验证情况：** `npm run deploy` 成功（Version ID `d299108c-5cfc-4e0f-919d-9380234cf0f9`）；实测 `https://824917.xyz/` 返回 HTTP 200（`hasLinks=False`），`https://824917.xyz/draw.html` 返回 HTTP 200，`https://824917.xyz/werewolf.html` 返回 HTTP 200，`https://draw-guess.smallmianbao.workers.dev/` 返回 HTTP 200。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `2b07a37`
 
 ## 2026-12-21（锁定仅保留 `https://824917.xyz/` 对外访问并隐藏首页入口链接）
 
@@ -20,7 +20,7 @@
   - 修改：`cloudflare/wrangler.jsonc`、`web/index.html`、`docs/changelog.md`
 - **修改内容与原因：** 按 Barry 要求隐藏除 `https://824917.xyz/` 外的其他对外访问地址，并一并隐藏首页左下角 `抽签工具`（`draw.html`）与 `狼人杀`（`werewolf.html`）导航入口（页面文件本身保留，未删除）；在 `cloudflare/wrangler.jsonc` 中显式写入 `"workers_dev": false` 与 `"preview_urls": false`，防止后续部署意外重新启用 `*.workers.dev` 或 Preview URLs。
 - **验证情况：** `npm run deploy` 成功（Version ID `579ea71f-4489-4efe-af1c-191ff8100035`）；实测 `https://824917.xyz/` 返回 HTTP 200（30,009 chars，`hasDraw=False`、`hasWW=False`、`hasNav=False`），`https://draw-guess.smallmianbao.workers.dev/` 返回 HTTP 404。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `2b07a37`
 
 ## 2026-12-21（按参考图严格复刻狼人杀 NOCTURNE ARCHIVE 案卷大厅前端）
 
@@ -35,7 +35,7 @@
   4. 叠层牛皮纸档案夹（带左上角凸起标签与双层错位底纸）、狼/民/天使/白板矢量徽章、3 列维多利亚圆框侦探头像名册、双侧卷草花纹包裹的暗红火漆印章主按钮（`开始游戏`）。
   5. `werewolf.js` 兼容无 `createElementNS` 存根环境，确保 `run_guards.mjs` 通过。
 - **验证情况：** `node --check web/werewolf.js` 通过；`run_guards.mjs` **1/1 PASS**；`npm run deploy` 成功部署至 `https://824917.xyz/werewolf.html`（Version ID `621a0903-8893-4013-83a6-bd6715820d14`）。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `2b07a37`
 
 ## 2026-12-21（上线「小小的面包」初始首页并部署至 `824917.xyz`）
 
@@ -47,7 +47,7 @@
   - 修改：`web/werewolf.html`（顶部导航更新为 `← 首页 | 抽签工具 | 模拟演示`）、`docs/changelog.md`
 - **修改内容与原因：** 按 Barry 指示将对话 `6a72e226-3756-49e7-ba60-dbdcae92deb4` 创建的「小小的面包」交互页设为网站初始界面，并通过 `npm run deploy` 重新部署至 Cloudflare（同时恢复此前被覆盖的 Worker API 入口，Version ID `988be834-c44e-44d9-bd17-02fd48454b73`）。
 - **验证情况：** `https://824917.xyz` 实测全部返回 HTTP 200：`/`（30905 bytes，含 `draw.html` / `werewolf.html` 入口）、`/draw.html`（7084 bytes）、`/werewolf.html`（11120 bytes）、`/assets/croissant.png`（35503 bytes）、`/api/health`（`{"ok":true,"db":"d1_ok"}`）、`/api/anime/sync-status`（`total: 500`）。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `2b07a37`
 
 ## 2026-12-21（绑定自定义域名 `824917.xyz` 到 `draw-guess` Worker）
 
@@ -57,7 +57,7 @@
   - 修改：`cloudflare/wrangler.jsonc`、`docs/changelog.md`
 - **修改内容与原因：** Barry 在 Cloudflare Registrar 购入 `824917.xyz`（\$0.85/年，续费同价）后，将其绑定为 `draw-guess` Worker 的 Custom Domain（`zone_id: 3c7f00d2d41d020334c3e7430560569e`，自动签发证书并创建代理 DNS `AAAA 824917.xyz -> 100::`），并同步写入 `cloudflare/wrangler.jsonc` 防止后续 `wrangler deploy` 覆盖。
 - **验证情况：** Cloudflare API 确认 Zone 状态 `active`、Worker Custom Domain `enabled: true`；因域名刚注册约 2 分钟，本机 DNS 暂未生效（`DNS name does not exist`），待几分钟全球传播后复测。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `2b07a37`
 
 ## 2026-12-21（归档旧 Railway 配置并检查自定义域名）
 
