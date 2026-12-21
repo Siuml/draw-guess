@@ -14,7 +14,7 @@
   - `node backend/auth-demo/qa/run_regression.mjs`：**通过（7/7 PASS, exit 0）**
   - `node backend/auth-demo/qa/run_rules_v2.mjs`：**通过（10/10 PASS, exit 0）**
   - `node backend/auth-demo/qa/run_guards.mjs`：**通过（1/1 PASS, exit 0）**
-- **对应 commit 编号：** 待提交
+- **对应 commit 编号：** `e77410d`
 
 ## 2026-12-21（完成依赖确认、规则专项验证与全量提交准备）
 
