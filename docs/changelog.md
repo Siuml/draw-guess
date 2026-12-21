@@ -10,7 +10,7 @@
   - 修改：`backend/auth-demo/sync-bangumi.js`、`.env.example`、`docs/changelog.md`
 - **修改内容与原因：** 将 `sync-bangumi.js` 改为默认按 `[https://api.bangumi.lol, https://api.bgm.tv]` 顺序尝试（失败自动切换到下一个源），同步更新 `.env.example` 默认值为 `https://api.bangumi.lol`。
 - **验证情况：** `node --check backend/auth-demo/sync-bangumi.js` 通过（exit 0）；实际外网同步未测试（Not Tested，见 `docs/untested.md` U-07）。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `33f6395`（注：本次 `git add -A` 一并纳入了工作区中同步存在的 `web/werewolf.css`、`web/werewolf.html`、`web/werewolf.js` 改动）
 
 ## 2026-12-21（切换动漫角色同步源为 Bangumi API v0 并改为异步同步）
 
@@ -27,7 +27,7 @@
   - `node --check backend/auth-demo/sync-bangumi.js` & `anime-routes.js`：**通过（exit 0）**
   - `GET /api/anime/sync-status` 新字段正常；`library?keyword=喜屋武` 命中 `Reki Kyan`（`total: 1`）。
   - 本机连通性探测（5s 超时）：`https://api.bgm.tv` 与 `https://api.bangumi.lol` 均超时（`AbortError`）；**实际外网同步未测试（Not Tested）**，现有 500 条本地数据集保持完整未改动。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `33f6395`（注：本次 `git add -A` 一并纳入了工作区中同步存在的 `web/werewolf.css`、`web/werewolf.html`、`web/werewolf.js` 改动）
 
 ## 2026-12-21（测试动漫角色接口 U-07）
 
@@ -42,7 +42,7 @@
   - `GET /api/anime/random`（默认 10 / `count=999` 截断 100）：全部 `200` 且符合预期
   - 限流（`/api/anime/random` 30次/分）：超限后正确返回 `429`（命中 3 次）
   - `POST /api/anime/sync`：**未测试（Not Tested）**（避免触发外网请求与覆盖 `anime_characters.json`）
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `33f6395`（注：本次 `git add -A` 一并纳入了工作区中同步存在的 `web/werewolf.css`、`web/werewolf.html`、`web/werewolf.js` 改动）
 
 ## 2026-12-21（统一测试非接口未测试项）
 
@@ -59,7 +59,7 @@
   - `docker compose config --quiet`：**通过（exit 0，仅 `version` 字段过时警告）**；但 Docker daemon 未启动（`docker info` exit 1），构建/运行标注 **未测试（Not Tested）**
   - Android 端：本机有 JDK 25，但缺 `google-services.json` 与 `adb`，标注 **未测试（Not Tested）**
   - `U-07` 动漫角色接口：按 Barry 指示跳过，标注 **未测试（Not Tested）**
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `33f6395`（注：本次 `git add -A` 一并纳入了工作区中同步存在的 `web/werewolf.css`、`web/werewolf.html`、`web/werewolf.js` 改动）
 
 ## 2026-12-21（对齐 run_regression.mjs 与未完成事项）
 
@@ -111,7 +111,7 @@
   - `node --check backend/auth-demo/werewolf-routes.js`：通过（exit 0）。
   - `node --check web/werewolf.js`：通过（exit 0）。
   - `node backend/auth-demo/qa/run_guards.mjs`：**未测试（Not Tested）** — `backend/auth-demo/node_modules` 为空，缺失 `express`（按 §12.2 测试过程不安装依赖，已登记 `docs/untested.md`）。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `d9e374d`
 
 ## 2026-12-21（替换狼人杀规则文件 + 合规审计）
 
@@ -123,7 +123,7 @@
   - 引用基准：`docs/code_artifact.md`（未改动）
 - **修改内容与原因：** 按 Barry 指示删除旧规则 `docs/狼人杀规则.md`，将现行规则切换为 `docs/code_artifact.md`；并静态对照审计 `backend/auth-demo/werewolf-routes.js`、`web/werewolf.js`、`web/werewolf.html`，识别出多处不符合项（已记入 `DEVPLAN.md` P1-W01b）。
 - **验证情况：** 未测试（Not Tested）— 仅做静态代码审查与文档更新，未启动服务或运行测试脚本。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `d9e374d`
 
 ## 2026-12-21（盘点与补齐规范记录文档）
 
@@ -137,7 +137,7 @@
   - 新增：`docs/untested.md`
 - **修改内容与原因：** 原仓库缺少符合 `SYSTEM_GLOBAL.md` 规范的开发计划与记录文件（仅存在早期 `docs/draw lots计划.txt` 与 2 行 `README.md`）。基于现有目录、代码与 Git 历史如实补齐上述 5 份记录文档，未改动任何业务代码或规范文件。
 - **验证情况：** 未测试（Not Tested）— 仅新增 Markdown 记录文档，未运行任何代码测试或安装依赖。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `d9e374d`
 
 ## 当前工作区未提交代码/配置改动快照（盘点记录）
 
@@ -148,7 +148,7 @@
   - 未跟踪：`.dockerignore`、`.env.example`、`docker-compose.yml`、`backend/Dockerfile`、`backend/auth-demo/anime-routes.js`、`backend/auth-demo/sync-anilist.js`、`backend/auth-demo/werewolf-diag.mjs`、`backend/auth-demo/werewolf-test.mjs`、`docs/狼人杀规则.md`、`draw-lots-function.drawio`、`draw-lots-mindmap.drawio`、`web/werewolf-demo.html`、`web/werewolf.css`、`_qa_test.xlsx`、`backend/auth-demo/qa/_commit_msg_g1.txt`~`_commit_msg_g4.txt`
 - **修改内容与原因：** 包括 Docker 部署配置、抽签后端切换到 `game_data.db` 并增加房间管理密码与重置轮次字段、挂载狼人杀与动漫角色路由、前端样式与逻辑更新等（未逐行复核全部前端改动）。
 - **验证情况：** 未测试（Not Tested）— 本次仅盘点文件与差异，未启动服务或运行测试。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `d9e374d`
 
 ## 历史 Git 提交摘要
 
