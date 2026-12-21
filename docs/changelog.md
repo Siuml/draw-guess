@@ -2,6 +2,63 @@
 
 > 依据 `SYSTEM_GLOBAL.md` §14.1 建立。以下历史记录整理自 `g:\邹熙\darw` 的 Git 提交历史与 2026-12-21 工作区现状。
 
+## 2026-12-21（恢复全部网址直访，保持首页无跳转链接）
+
+- **日期时间：** 2026-12-21 15:49
+- **关联任务编号：** 域名访问策略调整
+- **修改的文件列表：**
+  - 修改：`cloudflare/wrangler.jsonc`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 要求恢复全部网址访问能力（`workers_dev: true`、`preview_urls: true`，以及 `/draw.html`、`/werewolf.html` 直接输入完整网址可访问），同时保持 `https://824917.xyz/` 首页不提供任何可点击跳转链接（[web/index.html](file:///g:/邹熙/darw/web/index.html) 维持无 `.nav-links` 状态）。
+- **验证情况：** `npm run deploy` 成功（Version ID `d299108c-5cfc-4e0f-919d-9380234cf0f9`）；实测 `https://824917.xyz/` 返回 HTTP 200（`hasLinks=False`），`https://824917.xyz/draw.html` 返回 HTTP 200，`https://824917.xyz/werewolf.html` 返回 HTTP 200，`https://draw-guess.smallmianbao.workers.dev/` 返回 HTTP 200。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（锁定仅保留 `https://824917.xyz/` 对外访问并隐藏首页入口链接）
+
+- **日期时间：** 2026-12-21 15:46
+- **关联任务编号：** 域名访问收口
+- **修改的文件列表：**
+  - 修改：`cloudflare/wrangler.jsonc`、`web/index.html`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 要求隐藏除 `https://824917.xyz/` 外的其他对外访问地址，并一并隐藏首页左下角 `抽签工具`（`draw.html`）与 `狼人杀`（`werewolf.html`）导航入口（页面文件本身保留，未删除）；在 `cloudflare/wrangler.jsonc` 中显式写入 `"workers_dev": false` 与 `"preview_urls": false`，防止后续部署意外重新启用 `*.workers.dev` 或 Preview URLs。
+- **验证情况：** `npm run deploy` 成功（Version ID `579ea71f-4489-4efe-af1c-191ff8100035`）；实测 `https://824917.xyz/` 返回 HTTP 200（30,009 chars，`hasDraw=False`、`hasWW=False`、`hasNav=False`），`https://draw-guess.smallmianbao.workers.dev/` 返回 HTTP 404。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（按参考图严格复刻狼人杀 NOCTURNE ARCHIVE 案卷大厅前端）
+
+- **日期时间：** 2026-12-21 15:40
+- **关联任务编号：** 狼人杀 UI 精细化重绘
+- **修改的文件列表：**
+  - 修改：`web/werewolf.html`、`web/werewolf.css`、`web/werewolf.js`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 上传的 `NOCTURNE ARCHIVE · 案卷大厅` 目标效果图全量重构狼人杀视觉细节（不改动任何后端接口与游戏规则）：
+  1. 全屏双线羊皮纸边框 + 四角维多利亚卷草花纹 SVG；纸张噪点纹理与暖色暗角。
+  2. 顶部题头：新月星芒卷草 + 衬线 `狼人杀` + 啸月灰狼插画 + `NOCTURNE ARCHIVE · 案卷大厅` + 双线分隔 + 右上角探长印章徽章。
+  3. 双联复古票券卡片：手绘羽毛笔与羊皮卷插画、古铜钥匙插画、斜贴鼠尾草绿/鎏金棕印章标签、内嵌 6 位房间代码快捷加入栏。
+  4. 叠层牛皮纸档案夹（带左上角凸起标签与双层错位底纸）、狼/民/天使/白板矢量徽章、3 列维多利亚圆框侦探头像名册、双侧卷草花纹包裹的暗红火漆印章主按钮（`开始游戏`）。
+  5. `werewolf.js` 兼容无 `createElementNS` 存根环境，确保 `run_guards.mjs` 通过。
+- **验证情况：** `node --check web/werewolf.js` 通过；`run_guards.mjs` **1/1 PASS**；`npm run deploy` 成功部署至 `https://824917.xyz/werewolf.html`（Version ID `621a0903-8893-4013-83a6-bd6715820d14`）。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（上线「小小的面包」初始首页并部署至 `824917.xyz`）
+
+- **日期时间：** 2026-12-21 15:33
+- **关联任务编号：** 站点首页整合 & `824917.xyz` 上线
+- **修改的文件列表：**
+  - 移动：`web/index.html` → `web/draw.html`（保留原抽签端）
+  - 新增：`web/index.html`（自 `g:\邹熙\index.html` 复制并增加左下角「抽签工具 / 狼人杀」同色系入口胶囊）、`web/assets/*.png`（8 张实际引用的水彩面包/饮品配图）
+  - 修改：`web/werewolf.html`（顶部导航更新为 `← 首页 | 抽签工具 | 模拟演示`）、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 指示将对话 `6a72e226-3756-49e7-ba60-dbdcae92deb4` 创建的「小小的面包」交互页设为网站初始界面，并通过 `npm run deploy` 重新部署至 Cloudflare（同时恢复此前被覆盖的 Worker API 入口，Version ID `988be834-c44e-44d9-bd17-02fd48454b73`）。
+- **验证情况：** `https://824917.xyz` 实测全部返回 HTTP 200：`/`（30905 bytes，含 `draw.html` / `werewolf.html` 入口）、`/draw.html`（7084 bytes）、`/werewolf.html`（11120 bytes）、`/assets/croissant.png`（35503 bytes）、`/api/health`（`{"ok":true,"db":"d1_ok"}`）、`/api/anime/sync-status`（`total: 500`）。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（绑定自定义域名 `824917.xyz` 到 `draw-guess` Worker）
+
+- **日期时间：** 2026-12-21 15:08
+- **关联任务编号：** Route B（大陆直连自定义域名）
+- **修改的文件列表：**
+  - 修改：`cloudflare/wrangler.jsonc`、`docs/changelog.md`
+- **修改内容与原因：** Barry 在 Cloudflare Registrar 购入 `824917.xyz`（\$0.85/年，续费同价）后，将其绑定为 `draw-guess` Worker 的 Custom Domain（`zone_id: 3c7f00d2d41d020334c3e7430560569e`，自动签发证书并创建代理 DNS `AAAA 824917.xyz -> 100::`），并同步写入 `cloudflare/wrangler.jsonc` 防止后续 `wrangler deploy` 覆盖。
+- **验证情况：** Cloudflare API 确认 Zone 状态 `active`、Worker Custom Domain `enabled: true`；因域名刚注册约 2 分钟，本机 DNS 暂未生效（`DNS name does not exist`），待几分钟全球传播后复测。
+- **对应 commit 编号：** 未提交
+
 ## 2026-12-21（归档旧 Railway 配置并检查自定义域名）
 
 - **日期时间：** 2026-12-21 14:28

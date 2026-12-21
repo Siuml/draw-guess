@@ -22,9 +22,39 @@ function showView(v) { ["home","create","join","room"].forEach(x => { const e = 
 
 // ====== Navigation ======
 WW("ww-btn-create").onclick = () => showView("create");
-WW("ww-btn-join").onclick = () => { showView("join"); WW("ww-join-code").focus(); };
+WW("ww-btn-join").onclick = () => {
+  const qc = WW("ww-quick-code");
+  const code = qc ? qc.value.trim().toUpperCase() : "";
+  showView("join");
+  if (code) WW("ww-join-code").value = code;
+  (code ? WW("ww-join-name") : WW("ww-join-code")).focus();
+};
+const quickStartBtn = WW("ww-home-quick-start");
+if (quickStartBtn) quickStartBtn.onclick = () => showView("create");
+const quickCodeInput = WW("ww-quick-code");
+if (quickCodeInput) {
+  quickCodeInput.oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  quickCodeInput.onkeydown = (e) => { if (e.key === "Enter") WW("ww-btn-join").click(); };
+}
 WW("ww-back-create").onclick = () => showView("home");
 WW("ww-back-join").onclick = () => showView("home");
+
+function avatarId(name) {
+  let h = 0;
+  const s = String(name || "");
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return "avatar-" + (h % 6);
+}
+function makeAvatarSvg(name) {
+  if (typeof document.createElementNS !== "function") return null;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", "#" + avatarId(name));
+  svg.appendChild(use);
+  return svg;
+}
 
 // ====== Role Config ======
 function validateRoleConfigUI(cfg) {
@@ -102,6 +132,8 @@ function enterRoom(code, name, isHost) {
   S.nightActed = false; S.nightResultShown = false; S.wordsSubmitted = false;
   ["ww-join-code","ww-join-name","ww-create-msg","ww-join-msg"].forEach(id => { const e = WW(id); if(e){e.value="";e.textContent="";e.className="ww-msg";} });
   WW("ww-btn-create-room").disabled = false;
+  const profileName = WW("ww-profile-name");
+  if (profileName) profileName.textContent = name;
   showView("room"); refresh(); startPolling();
   toast("✅ 加入房间 "+code, "success");
 }
@@ -161,9 +193,37 @@ function renderLobby(room, players, me) {
   WW("ww-member-count").textContent = count; WW("ww-needed-count").textContent = total;
   WW("ww-waiting-needed").textContent = total; WW("ww-waiting-current").textContent = count;
 
-  // Member list
+  // Live role stamps inside archive folder
+  const stampWrap = WW("ww-room-role-stamps");
+  if (stampWrap) {
+    const items = [
+      { cls: "wolf", icon: "icon-wolf", label: "狼人", cnt: room.wolf_count },
+      { cls: "civilian", icon: "icon-civilian", label: "平民", cnt: room.civilian_count },
+      { cls: "angel", icon: "icon-angel", label: "天使", cnt: room.angel_count },
+      { cls: "blank", icon: "icon-blank", label: "白板", cnt: room.blank_count }
+    ].filter(x => x.cnt > 0);
+    stampWrap.innerHTML = items.map(x =>
+      `<div class="ww-role-stamp ${x.cls}"><svg viewBox="0 0 48 48"><use href="#${x.icon}"/></svg><span>${x.label} <strong>${x.cnt}</strong></span></div>`
+    ).join("");
+  }
+
+  // Member list (Victorian portrait medallion cards)
   const list = WW("ww-member-list"); list.innerHTML = "";
-  players.forEach(p => { const li = document.createElement("li"); li.textContent = p.name+(p.is_host?" 👑房主":""); list.appendChild(li); });
+  players.forEach(p => {
+    const li = document.createElement("li");
+    const av = makeAvatarSvg(p.name);
+    if (av) li.appendChild(av);
+    const meta = document.createElement("div");
+    meta.className = "ww-roster-meta";
+    const nm = document.createElement("strong");
+    nm.textContent = p.name;
+    const st = document.createElement("small");
+    st.textContent = p.is_host ? "✓ Ready · 房主" : "✓ Ready";
+    meta.appendChild(nm);
+    meta.appendChild(st);
+    li.appendChild(meta);
+    list.appendChild(li);
+  });
 
   // Host: show start button
   WW("ww-waiting-host-controls").style.display = S.isHost?"block":"none";
@@ -209,15 +269,22 @@ function renderGame(room, players, me) {
 
   players.forEach(p => {
     const li = document.createElement("li");
-    li.className = p.alive?"":"ww-player-dead";
+    li.className = p.alive ? "" : "ww-player-dead";
+    const av = makeAvatarSvg(p.name);
+    if (av) li.appendChild(av);
 
-    const nameSpan = document.createElement("span");
+    const meta = document.createElement("div");
+    meta.className = "ww-roster-meta";
+    const nameSpan = document.createElement("strong");
     let extra = "";
-    if (p.is_host) extra += " 👑";
-    if (!p.alive) extra += " 💀";
+    if (p.is_host) extra += " · 房主";
     if (isMe(p.name)) extra += " ◀你";
     nameSpan.textContent = p.name + extra;
-    li.appendChild(nameSpan);
+    const subSpan = document.createElement("small");
+    subSpan.textContent = p.alive ? "存活" : "已出局";
+    meta.appendChild(nameSpan);
+    meta.appendChild(subSpan);
+    li.appendChild(meta);
 
     // Show own role only when the server says it is safe to reveal it.
     let ownRole = "???";

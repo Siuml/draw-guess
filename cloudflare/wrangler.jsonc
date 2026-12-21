@@ -20,5 +20,13 @@
       "database_id": "6e1ebc2e-a8e1-4856-936d-a3b45345c7c6",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "routes": [
+    {
+      "pattern": "824917.xyz",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true,
+  "preview_urls": true
 }

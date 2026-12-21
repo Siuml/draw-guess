@@ -1,169 +1,754 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <title>抽签工具 - 云端联机版</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="app.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小小的面包</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #fff6e5 0%, #fde6c4 48%, #f6c992 100%);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Subtle warm sunlit sparkles */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 250, 235, 0.9) 0%, rgba(255, 224, 165, 0) 70%);
+      animation: twinkle 4.5s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.2); }
+    }
+
+    /* Center title using the original clean rounded warm-brown font */
+    .title-wrap {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      pointer-events: none;
+      padding: 20px 36px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 7.5vw, 5.6rem);
+      font-weight: 800;
+      color: #8c4a1c;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      white-space: nowrap;
+      text-shadow: 0 4px 18px rgba(180, 100, 30, 0.22);
+    }
+
+    /* Movable bakery items layer */
+    #stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .pastry {
+      position: fixed;
+      left: 0;
+      top: 0;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+      transform-origin: center center;
+      filter: drop-shadow(0 8px 14px rgba(140, 74, 28, 0.16));
+      transition: filter 0.2s ease;
+    }
+
+    .pastry:hover {
+      filter: drop-shadow(0 12px 20px rgba(140, 74, 28, 0.28));
+      z-index: 8;
+    }
+
+    .pastry.dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 16px 26px rgba(140, 74, 28, 0.34));
+      z-index: 20;
+    }
+
+    .pastry img,
+    .pastry svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle warm control pill */
+    .controls {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      opacity: 0.72;
+      transition: opacity 0.25s ease;
+    }
+
+    .controls:hover {
+      opacity: 1;
+    }
+
+    .controls button {
+      border: 1px solid rgba(140, 74, 28, 0.22);
+      background: rgba(255, 248, 234, 0.78);
+      backdrop-filter: blur(6px);
+      color: #8c4a1c;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(140, 74, 28, 0.1);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .controls button:hover {
+      background: rgba(255, 250, 240, 0.96);
+      transform: translateY(-1px);
+    }
+
+    .controls button:active {
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <h1>🎲 抽签工具</h1>
-      <p>上传 Excel，创建房间，群组联机抽签</p>
-      <nav class="app-nav"><a href="werewolf.html">🐺 进入狼人杀</a></nav>
-    </header>
+  <div class="sparkles" id="sparkles"></div>
 
-    <!-- 首页 -->
-    <section id="view-home" class="view">
-      <div class="home-grid">
-        <div class="card home-card" id="btn-create">
-          <div class="home-icon">🏠</div>
-          <h2>创建房间</h2>
-          <p>上传 Excel 素材，生成房间号邀请朋友加入</p>
-        </div>
-        <div class="card home-card" id="btn-join">
-          <div class="home-icon">🚪</div>
-          <h2>加入房间</h2>
-          <p>输入房间号加入已有的抽签房间</p>
-        </div>
-      </div>
-    </section>
+  <div id="stage"></div>
 
-    <!-- 创建房间 -->
-    <section id="view-create" class="view" style="display:none;">
-      <div class="card">
-        <h2>创建房间</h2>
-        <label>你的昵称
-          <input id="create-name" type="text" placeholder="例如：小明" maxlength="20" />
-        </label>
-        <label>房间名称（可选）
-          <input id="create-room-name" type="text" placeholder="给房间起个名字" maxlength="30" />
-        </label>
-        <label>上传 Excel 素材
-          <input id="create-file" type="file" accept=".xlsx,.xls" />
-        </label>
-        <p class="hint">使用第一个工作表，第一行为表头，从第二行开始是候选内容。</p>
-        <div id="create-file-info" class="info"></div>
-
-        <div id="create-column-section" style="display:none; margin-top: 10px;">
-          <label>选择素材所在列
-            <select id="create-column-select"></select>
-          </label>
-          <div class="inline-info">
-            <span>素材数：<span id="create-material-count">0</span></span>
-          </div>
-        </div>
-
-        <label>管理员密码（可选，留空则无管理员）
-          <input id="create-admin-password" type="password" placeholder="设置管理员密码" maxlength="20" />
-        </label>
-        <button id="btn-create-room" class="btn-full" disabled>创建房间</button>
-        <div id="create-msg" class="msg"></div>
-      </div>
-      <button class="btn-back" id="btn-back-create">← 返回首页</button>
-    </section>
-
-    <!-- 加入房间 -->
-    <section id="view-join" class="view" style="display:none;">
-      <div class="card">
-        <h2>加入房间</h2>
-        <label>房间号
-          <input id="join-code" type="text" placeholder="输入 6 位房间号" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center;" />
-        </label>
-        <label>你的昵称
-          <input id="join-name" type="text" placeholder="例如：小红" maxlength="20" />
-        </label>
-        <button id="btn-join-room" class="btn-full">加入房间</button>
-        <div id="join-msg" class="msg"></div>
-      </div>
-      <button class="btn-back" id="btn-back-join">← 返回首页</button>
-    </section>
-
-    <!-- 房间内 -->
-    <section id="view-room" class="view" style="display:none;">
-      <div class="room-header card">
-        <div class="room-title-row">
-          <div>
-            <h2 id="room-title">房间</h2>
-            <span class="room-code">房间号：<strong id="room-code-display"></strong></span>
-            <button id="btn-admin-login" class="secondary small" style="display:none;">🔑 管理员登录</button>
-            <span id="admin-badge" class="tag admin-tag" style="display:none;">👑 管理员</span>
-          </div>
-          <button id="btn-leave" class="secondary">离开房间</button>
-        </div>
-      </div>
-
-      <div class="room-grid">
-        <div class="card">
-          <h2>👥 成员 (<span id="member-count">0</span>)</h2>
-          <ul id="member-list" class="member-list"></ul>
-        </div>
-
-        <div class="card">
-          <h2>📦 素材状态</h2>
-          <div class="stat-row">
-            <div class="stat">
-              <span class="stat-num" id="total-materials">0</span>
-              <span class="stat-label">总素材</span>
-            </div>
-            <div class="stat">
-              <span class="stat-num" id="available-materials">0</span>
-              <span class="stat-label">剩余可用</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card" id="host-controls" style="display:none;">
-        <h2>🎯 抽签控制</h2>
-        <div class="controls">
-          <button id="btn-draw" class="btn-big">🎲 开始本轮抽签</button>
-          <button id="btn-reset" class="secondary">🔄 重置素材</button>
-        </div>
-        <div id="draw-msg" class="msg"></div>
-      </div>
-
-      <div class="card" id="current-round" style="display:none;">
-        <h2>📋 本轮结果</h2>
-        <div class="round-summary" id="round-summary"></div>
-        <div class="table-wrapper">
-          <table id="result-table">
-            <thead><tr><th>成员</th><th>结果</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="my-result" id="my-result"></div>
-      </div>
-
-      <div class="card">
-        <h2>📜 抽签历史</h2>
-        <ul id="history-list" class="history-list"></ul>
-        <p class="placeholder" id="history-empty">还没有抽签记录</p>
-      </div>
-    </section>
-
-    <!-- 管理员登录弹窗 -->
-    <div id="admin-modal" class="modal-overlay" style="display:none;">
-      <div class="modal-box">
-        <h3>🔑 管理员登录</h3>
-        <p class="modal-desc">输入管理员密码以查看所有人的结果</p>
-        <input id="admin-password-input" type="password" placeholder="管理员密码" maxlength="20" />
-        <div class="modal-buttons">
-          <button id="btn-admin-confirm" class="btn-full">确认</button>
-          <button id="btn-admin-cancel" class="secondary">取消</button>
-        </div>
-        <div id="admin-msg" class="msg"></div>
-      </div>
-    </div>
-
-    <footer class="app-footer">
-      <p>云端联机版 · 创建房间邀请朋友一起抽签</p>
-    </footer>
+  <div class="title-wrap" id="titleBox">
+    <h1>小小的面包</h1>
   </div>
 
-  <script src="app.js"></script>
+  <div class="controls">
+    <button id="toggleDrift" type="button">暂停飘动</button>
+    <button id="shuffleBtn" type="button">重新排列</button>
+  </div>
+
+  <script>
+    const ITEMS = [
+      // 西式面包 & 饮品
+      { src: "assets/milk_bun.png",     name: "小圆面包", size: 96 },
+      { src: "assets/croissant.png",    name: "牛角包",   size: 122 },
+      { src: "assets/butter_toast.png", name: "黄油吐司", size: 124 },
+      { src: "assets/baguette.png",     name: "法棍",     size: 130 },
+      { src: "assets/braided_roll.png", name: "编织面包", size: 112 },
+      { src: "assets/pretzel.png",      name: "碱水结",   size: 106 },
+      { src: "assets/melonpan.png",     name: "菠萝包",   size: 108 },
+      { src: "assets/latte_cup.png",    name: "热拿铁",   size: 106 },
+      // 中式“包”
+      { svg: "xiaolongbao", name: "小笼汤包", size: 132 },
+      { svg: "chasiubao",   name: "叉烧包",   size: 130 },
+      { svg: "shengjian",   name: "生煎包",   size: 128 },
+      { svg: "naihuangbao", name: "奶黄包",   size: 124 },
+      { svg: "doushabao",   name: "豆沙包",   size: 126 },
+      { svg: "roubao",      name: "鲜肉大包", size: 132 }
+    ];
+
+    const BAO_SVGS = {
+      // 小笼汤包：晶莹暖白褶皱皮 + 小竹垫
+      xiaolongbao: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="xlbBody" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="55%" stop-color="#f8ecd8"/>
+              <stop offset="100%" stop-color="#e7cfa8"/>
+            </radialGradient>
+            <radialGradient id="xlbSoup" cx="50%" cy="62%" r="42%">
+              <stop offset="0%" stop-color="#f3c47d" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f3c47d" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bamboo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e3b673"/>
+              <stop offset="100%" stop-color="#bd8442"/>
+            </linearGradient>
+          </defs>
+          <!-- Bamboo saucer -->
+          <ellipse cx="60" cy="86" rx="44" ry="15" fill="url(#bamboo)" stroke="#8c5425" stroke-width="2.2"/>
+          <ellipse cx="60" cy="82" rx="40" ry="12" fill="#efd09c" stroke="#9e6632" stroke-width="1.4"/>
+          <path d="M30 82 Q60 90 90 82" fill="none" stroke="#c89252" stroke-width="1.2" opacity="0.7"/>
+          <!-- Steam wisps -->
+          <path d="M44 26 Q39 18 45 10" fill="none" stroke="#e4c298" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+          <path d="M62 21 Q67 13 60 6" fill="none" stroke="#e4c298" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+          <path d="M78 27 Q73 19 79 12" fill="none" stroke="#e4c298" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+          <!-- Plump soup dumpling body -->
+          <path d="M60 28 C72 29 94 45 96 66 C98 81 80 88 60 88 C40 88 22 81 24 66 C26 45 48 29 60 28 Z"
+                fill="url(#xlbBody)" stroke="#8c5425" stroke-width="2.5" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="68" rx="28" ry="15" fill="url(#xlbSoup)"/>
+          <!-- Delicate pleats radiating from top -->
+          <g fill="none" stroke="#ba8d5c" stroke-width="1.7" stroke-linecap="round" opacity="0.82">
+            <path d="M58 31 C50 38 40 46 34 59"/>
+            <path d="M59 31 C53 40 47 49 44 62"/>
+            <path d="M60 32 C59 42 57 50 56 62"/>
+            <path d="M61 31 C65 40 69 49 71 62"/>
+            <path d="M62 31 C70 38 80 46 86 58"/>
+            <path d="M64 32 C76 37 88 46 92 59"/>
+            <path d="M56 32 C44 37 33 46 28 58"/>
+          </g>
+          <!-- Center swirl crown -->
+          <path d="M54 31 C57 26 63 26 66 31 C64 35 56 35 54 31 Z" fill="#f5e4c8" stroke="#8c5425" stroke-width="2"/>
+          <path d="M58 30 C60 28 63 30 61 32" fill="none" stroke="#8c5425" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Soft highlight -->
+          <ellipse cx="44" cy="57" rx="8" ry="4" transform="rotate(-24 44 57)" fill="#ffffff" opacity="0.65"/>
+        </svg>`,
+
+      // 叉烧包：蓬松开花白面皮 + 琥珀红蜜汁叉烧馅
+      chasiubao: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="csBun" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fffef9"/>
+              <stop offset="65%" stop-color="#f7ebd6"/>
+              <stop offset="100%" stop-color="#e5caa2"/>
+            </radialGradient>
+            <radialGradient id="csFill" cx="48%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#d45d32"/>
+              <stop offset="60%" stop-color="#a83b1c"/>
+              <stop offset="100%" stop-color="#762611"/>
+            </radialGradient>
+          </defs>
+          <!-- Paper liner -->
+          <ellipse cx="60" cy="87" rx="38" ry="12" fill="#f9eedc" stroke="#c7a073" stroke-width="1.8"/>
+          <!-- Lower plump body -->
+          <path d="M22 68 C22 86 38 94 60 94 C82 94 98 86 98 68 C98 48 83 32 60 32 C37 32 22 48 22 68 Z"
+                fill="url(#csBun)" stroke="#8c5425" stroke-width="2.5"/>
+          <!-- Opening with glossy BBQ pork filling -->
+          <path d="M40 46 C46 34 74 34 80 46 C82 54 72 60 60 60 C48 60 38 54 40 46 Z"
+                fill="url(#csFill)" stroke="#7a2c14" stroke-width="2"/>
+          <!-- Chunky char siu texture & glaze highlight -->
+          <circle cx="53" cy="48" r="5" fill="#bf4824" opacity="0.9"/>
+          <circle cx="67" cy="49" r="5.5" fill="#993216" opacity="0.85"/>
+          <circle cx="60" cy="43" r="4.5" fill="#d96738" opacity="0.9"/>
+          <ellipse cx="55" cy="44" rx="4" ry="1.8" transform="rotate(-18 55 44)" fill="#ffcfb0" opacity="0.65"/>
+          <!-- Fluffy split petals overlapping the filling -->
+          <path d="M31 53 C34 40 46 34 55 41 C49 48 45 55 46 61 C36 60 30 58 31 53 Z"
+                fill="url(#csBun)" stroke="#8c5425" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M89 53 C86 40 74 34 65 41 C71 48 75 55 74 61 C84 60 90 58 89 53 Z"
+                fill="url(#csBun)" stroke="#8c5425" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M43 58 C52 50 68 50 77 58 C73 66 47 66 43 58 Z"
+                fill="#fff9ef" stroke="#8c5425" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M49 34 C54 25 66 25 71 34 C66 39 54 39 49 34 Z"
+                fill="#fffaf0" stroke="#8c5425" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Subtle warm highlight -->
+          <ellipse cx="38" cy="70" rx="8" ry="4" transform="rotate(-15 38 70)" fill="#fff" opacity="0.6"/>
+        </svg>`,
+
+      // 生煎包：金黄酥脆焦底 + 黑芝麻 + 翠绿葱花
+      shengjian: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sjTop" cx="42%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="68%" stop-color="#f7ebd4"/>
+              <stop offset="100%" stop-color="#e5c89c"/>
+            </radialGradient>
+            <linearGradient id="sjCrisp" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e4a24a"/>
+              <stop offset="60%" stop-color="#c47228"/>
+              <stop offset="100%" stop-color="#8c4814"/>
+            </linearGradient>
+          </defs>
+          <!-- Soft shadow -->
+          <ellipse cx="60" cy="92" rx="41" ry="9" fill="#b77b3d" opacity="0.22"/>
+          <!-- Pan-fried golden crispy bottom -->
+          <path d="M22 70 C22 86 35 94 60 94 C85 94 98 86 98 70 Z"
+                fill="url(#sjCrisp)" stroke="#7c4218" stroke-width="2.4"/>
+          <!-- Fluffy white bun dome -->
+          <path d="M22 72 C22 46 39 30 60 30 C81 30 98 46 98 72 C84 80 36 80 22 72 Z"
+                fill="url(#sjTop)" stroke="#8c5425" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Subtle golden rim blend -->
+          <path d="M24 72 C39 79 81 79 96 72" fill="none" stroke="#d9913d" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+          <!-- Highlight -->
+          <ellipse cx="42" cy="49" rx="10" ry="5" transform="rotate(-24 42 49)" fill="#ffffff" opacity="0.7"/>
+          <!-- Black sesame seeds -->
+          <g fill="#3a281d">
+            <ellipse cx="52" cy="42" rx="2" ry="3.2" transform="rotate(-20 52 42)"/>
+            <ellipse cx="66" cy="40" rx="1.9" ry="3.1" transform="rotate(24 66 40)"/>
+            <ellipse cx="58" cy="51" rx="2" ry="3.2" transform="rotate(10 58 51)"/>
+            <ellipse cx="73" cy="52" rx="1.9" ry="3" transform="rotate(-28 73 52)"/>
+            <ellipse cx="47" cy="57" rx="1.9" ry="3" transform="rotate(35 47 57)"/>
+            <ellipse cx="66" cy="60" rx="1.9" ry="3" transform="rotate(-12 66 60)"/>
+          </g>
+          <!-- Chopped green scallions -->
+          <g fill="#6ea447" stroke="#456e28" stroke-width="0.9">
+            <ellipse cx="60" cy="44" rx="4.2" ry="2.2" transform="rotate(-15 60 44)"/>
+            <ellipse cx="52" cy="52" rx="3.8" ry="2" transform="rotate(22 52 52)"/>
+            <ellipse cx="69" cy="45" rx="3.6" ry="2" transform="rotate(30 69 45)"/>
+            <ellipse cx="62" cy="57" rx="3.8" ry="2" transform="rotate(-25 62 57)"/>
+          </g>
+        </svg>`,
+
+      // 奶黄包：圆滚滚金黄暖白小胖包 + 爆浆金黄奶黄印记
+      naihuangbao: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="nhBody" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fffdf4"/>
+              <stop offset="55%" stop-color="#fce9b8"/>
+              <stop offset="100%" stop-color="#e8bc6b"/>
+            </radialGradient>
+            <radialGradient id="nhCustard" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffe066"/>
+              <stop offset="70%" stop-color="#f2aa24"/>
+              <stop offset="100%" stop-color="#cf7b12"/>
+            </radialGradient>
+          </defs>
+          <!-- Paper base -->
+          <ellipse cx="60" cy="88" rx="37" ry="11" fill="#faefd8" stroke="#c89f69" stroke-width="1.8"/>
+          <!-- Chubby golden bun -->
+          <path d="M21 66 C21 42 38 28 60 28 C82 28 99 42 99 66 C99 84 82 92 60 92 C38 92 21 84 21 66 Z"
+                fill="url(#nhBody)" stroke="#8c5425" stroke-width="2.5"/>
+          <!-- Cute custard drip peeking at the top-center -->
+          <path d="M46 37 C50 31 70 31 74 37 C72 44 67 42 64 51 C62 56 57 56 56 48 C55 43 48 45 46 37 Z"
+                fill="url(#nhCustard)" stroke="#a36214" stroke-width="1.6"/>
+          <circle cx="55" cy="36" r="2.2" fill="#fff5cc" opacity="0.8"/>
+          <!-- Warm rosy blush spots -->
+          <ellipse cx="38" cy="68" rx="6.5" ry="3.8" fill="#f29b7a" opacity="0.32"/>
+          <ellipse cx="82" cy="68" rx="6.5" ry="3.8" fill="#f29b7a" opacity="0.32"/>
+          <!-- Soft glossy dome highlight -->
+          <ellipse cx="42" cy="48" rx="10" ry="4.8" transform="rotate(-28 42 48)" fill="#ffffff" opacity="0.72"/>
+          <!-- Warm little dot stamp -->
+          <circle cx="60" cy="70" r="2.2" fill="#d98e2b" opacity="0.65"/>
+        </svg>`,
+
+      // 豆沙包：洁白饱满圆包 + 梅花红点印记 + 微露豆沙馅
+      doushabao: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="dsBody" cx="40%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fffef9"/>
+              <stop offset="68%" stop-color="#f6ead7"/>
+              <stop offset="100%" stop-color="#e3c8a4"/>
+            </radialGradient>
+            <radialGradient id="dsBean" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#9e433c"/>
+              <stop offset="100%" stop-color="#5d1f1d"/>
+            </radialGradient>
+          </defs>
+          <!-- Steamer paper -->
+          <ellipse cx="60" cy="88" rx="37" ry="11" fill="#f9eedb" stroke="#c89f6d" stroke-width="1.8"/>
+          <!-- Round fluffy white bun -->
+          <path d="M22 66 C22 42 39 28 60 28 C81 28 98 42 98 66 C98 84 81 92 60 92 C39 92 22 84 22 66 Z"
+                fill="url(#dsBody)" stroke="#8c5425" stroke-width="2.5"/>
+          <!-- Cute traditional red plum stamp on top -->
+          <g fill="#cf574a" opacity="0.86" transform="translate(60,44)">
+            <circle cx="0" cy="-6" r="3.4"/>
+            <circle cx="5.7" cy="-1.8" r="3.4"/>
+            <circle cx="3.5" cy="4.8" r="3.4"/>
+            <circle cx="-3.5" cy="4.8" r="3.4"/>
+            <circle cx="-5.7" cy="-1.8" r="3.4"/>
+            <circle cx="0" cy="0" r="2.1" fill="#f5c06b"/>
+          </g>
+          <!-- Tiny peeking red bean filling bite/smile detail -->
+          <path d="M46 72 C52 67 68 67 74 72 C72 80 48 80 46 72 Z" fill="url(#dsBean)" stroke="#6e2e24" stroke-width="1.5"/>
+          <path d="M51 73 Q60 71 69 73" fill="none" stroke="#b9645a" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <!-- Gloss highlight -->
+          <ellipse cx="40" cy="50" rx="9" ry="4.4" transform="rotate(-28 40 50)" fill="#ffffff" opacity="0.72"/>
+        </svg>`,
+
+      // 鲜肉大包：经典螺旋褶皱大白包 + 淡淡暖蒸气
+      roubao: `
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="rbBody" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fffef9"/>
+              <stop offset="62%" stop-color="#f7ebd8"/>
+              <stop offset="100%" stop-color="#e3c59b"/>
+            </radialGradient>
+          </defs>
+          <!-- Steam wisps -->
+          <path d="M45 25 Q40 16 47 9" fill="none" stroke="#e4c298" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+          <path d="M74 26 Q79 18 73 10" fill="none" stroke="#e4c298" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+          <!-- Steamer paper -->
+          <ellipse cx="60" cy="88" rx="40" ry="12" fill="#f9eedb" stroke="#c89f6d" stroke-width="1.8"/>
+          <!-- Classic plump bun silhouette -->
+          <path d="M60 28 C78 29 99 45 99 68 C99 85 82 92 60 92 C38 92 21 85 21 68 C21 45 42 29 60 28 Z"
+                fill="url(#rbBody)" stroke="#8c5425" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Spiral top fold pleats -->
+          <g fill="none" stroke="#b98a58" stroke-width="2" stroke-linecap="round">
+            <path d="M58 32 C47 36 37 46 33 58"/>
+            <path d="M60 32 C52 39 48 49 48 61"/>
+            <path d="M62 32 C61 42 63 52 67 61"/>
+            <path d="M63 32 C73 37 82 47 86 59"/>
+            <path d="M61 31 C70 33 81 39 90 50"/>
+            <path d="M57 31 C48 33 38 39 29 50"/>
+          </g>
+          <!-- Center spiral twist -->
+          <circle cx="60" cy="31" r="6" fill="#fff9ee" stroke="#8c5425" stroke-width="2"/>
+          <path d="M57 31 C58 28 63 28 63 32 C62 34 59 34 59 32" fill="none" stroke="#8c5425" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Soft highlight -->
+          <ellipse cx="40" cy="60" rx="8.5" ry="4" transform="rotate(-24 40 60)" fill="#ffffff" opacity="0.68"/>
+        </svg>`
+    };
+
+    const stage = document.getElementById("stage");
+    const titleBox = document.getElementById("titleBox");
+    const toggleBtn = document.getElementById("toggleDrift");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+
+    // Create subtle warm background sparkles
+    const sparklesEl = document.getElementById("sparkles");
+    for (let i = 0; i < 20; i++) {
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      const d = 14 + Math.random() * 28;
+      s.style.width = d + "px";
+      s.style.height = d + "px";
+      s.style.left = Math.random() * 96 + "%";
+      s.style.top = Math.random() * 94 + "%";
+      s.style.animationDelay = (Math.random() * 4.5).toFixed(2) + "s";
+      sparklesEl.appendChild(s);
+    }
+
+    let drifting = true;
+    const bodies = [];
+    let dragged = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    function getScaleFactor() {
+      const minDim = Math.min(window.innerWidth, window.innerHeight);
+      return Math.max(0.58, Math.min(1.12, minDim / 740));
+    }
+
+    function getTitleRect() {
+      const r = titleBox.getBoundingClientRect();
+      const padX = 24;
+      const padY = 14;
+      return {
+        left: r.left - padX,
+        right: r.right + padX,
+        top: r.top - padY,
+        bottom: r.bottom + padY
+      };
+    }
+
+    function overlapsTitle(x, y, r, tr) {
+      const closestX = Math.max(tr.left, Math.min(x, tr.right));
+      const closestY = Math.max(tr.top, Math.min(y, tr.bottom));
+      const dx = x - closestX;
+      const dy = y - closestY;
+      return (dx * dx + dy * dy) < r * r;
+    }
+
+    function randomVelocity() {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.28 + Math.random() * 0.34;
+      return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+    }
+
+    function placeNonOverlapping() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const scale = getScaleFactor();
+      const tr = getTitleRect();
+      const margin = 20;
+
+      // Distribute nicely around the perimeter in randomized angles first
+      const placed = [];
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        b.size = Math.round(b.baseSize * scale);
+        b.r = b.size * 0.45;
+        b.el.style.width = b.size + "px";
+        b.el.style.height = b.size + "px";
+
+        let found = false;
+        for (let attempt = 0; attempt < 300; attempt++) {
+          const x = margin + b.r + Math.random() * Math.max(10, W - (margin + b.r) * 2);
+          const y = margin + b.r + Math.random() * Math.max(10, H - (margin + b.r) * 2);
+          if (overlapsTitle(x, y, b.r + 8, tr)) continue;
+
+          let collide = false;
+          for (const p of placed) {
+            const dx = x - p.x;
+            const dy = y - p.y;
+            const minDist = b.r + p.r + 14;
+            if (dx * dx + dy * dy < minDist * minDist) {
+              collide = true;
+              break;
+            }
+          }
+          if (!collide) {
+            b.x = x;
+            b.y = y;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          const angle = (i / bodies.length) * Math.PI * 2;
+          b.x = W / 2 + Math.cos(angle) * (W * 0.38);
+          b.y = H / 2 + Math.sin(angle) * (H * 0.34);
+        }
+        const v = randomVelocity();
+        b.vx = v.vx;
+        b.vy = v.vy;
+        b.rot = (Math.random() - 0.5) * 14;
+        b.vrot = (Math.random() - 0.5) * 0.06;
+        placed.push(b);
+      }
+
+      // Run several relaxation passes so zero overlap is guaranteed
+      for (let k = 0; k < 25; k++) resolveCollisions(true);
+      renderAll();
+    }
+
+    function resolveCollisions(forcePushTitle = false) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const tr = getTitleRect();
+      const gap = 10;
+
+      // 1. Circle-circle separation & elastic bounce
+      for (let i = 0; i < bodies.length; i++) {
+        for (let j = i + 1; j < bodies.length; j++) {
+          const a = bodies[i];
+          const b = bodies[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r + gap;
+
+          if (dist < minDist) {
+            if (dist < 0.001) {
+              dx = 1; dy = 0; dist = 1;
+            }
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDist - dist;
+
+            if (a === dragged) {
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+              b.vx += nx * 0.35;
+              b.vy += ny * 0.35;
+            } else if (b === dragged) {
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              a.vx -= nx * 0.35;
+              a.vy -= ny * 0.35;
+            } else {
+              a.x -= nx * overlap * 0.5;
+              a.y -= ny * overlap * 0.5;
+              b.x += nx * overlap * 0.5;
+              b.y += ny * overlap * 0.5;
+
+              const dvx = b.vx - a.vx;
+              const dvy = b.vy - a.vy;
+              const vn = dvx * nx + dvy * ny;
+              if (vn < 0) {
+                const impulse = -vn;
+                a.vx -= impulse * nx;
+                a.vy -= impulse * ny;
+                b.vx += impulse * nx;
+                b.vy += impulse * ny;
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Keep outside the central title rounded rectangle
+      for (const b of bodies) {
+        if (b === dragged && !forcePushTitle) continue;
+        const closestX = Math.max(tr.left, Math.min(b.x, tr.right));
+        const closestY = Math.max(tr.top, Math.min(b.y, tr.bottom));
+        let dx = b.x - closestX;
+        let dy = b.y - closestY;
+        const dist = Math.hypot(dx, dy);
+        const minR = b.r + 6;
+
+        if (dist < minR) {
+          if (dist < 0.001) {
+            // Inside box: push out toward nearest edge
+            const dTop = Math.abs(b.y - tr.top);
+            const dBot = Math.abs(tr.bottom - b.y);
+            const dLeft = Math.abs(b.x - tr.left);
+            const dRight = Math.abs(tr.right - b.x);
+            const m = Math.min(dTop, dBot, dLeft, dRight);
+            if (m === dTop) { b.y = tr.top - minR; b.vy = -Math.abs(b.vy) - 0.15; }
+            else if (m === dBot) { b.y = tr.bottom + minR; b.vy = Math.abs(b.vy) + 0.15; }
+            else if (m === dLeft) { b.x = tr.left - minR; b.vx = -Math.abs(b.vx) - 0.15; }
+            else { b.x = tr.right + minR; b.vx = Math.abs(b.vx) + 0.15; }
+          } else {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const push = minR - dist;
+            b.x += nx * push;
+            b.y += ny * push;
+            const vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) {
+              b.vx -= 2 * vn * nx;
+              b.vy -= 2 * vn * ny;
+            }
+          }
+        }
+      }
+
+      // 3. Keep inside viewport walls
+      const wallPad = 12;
+      for (const b of bodies) {
+        if (b.x - b.r < wallPad) { b.x = wallPad + b.r; if (b.vx < 0) b.vx = -b.vx; }
+        if (b.x + b.r > W - wallPad) { b.x = W - wallPad - b.r; if (b.vx > 0) b.vx = -b.vx; }
+        if (b.y - b.r < wallPad) { b.y = wallPad + b.r; if (b.vy < 0) b.vy = -b.vy; }
+        if (b.y + b.r > H - wallPad) { b.y = H - wallPad - b.r; if (b.vy > 0) b.vy = -b.vy; }
+      }
+    }
+
+    function renderAll() {
+      for (const b of bodies) {
+        const tx = b.x - b.size / 2;
+        const ty = b.y - b.size / 2;
+        b.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${b.rot.toFixed(2)}deg)`;
+      }
+    }
+
+    function step() {
+      for (const b of bodies) {
+        if (b === dragged) continue;
+        if (drifting) {
+          b.x += b.vx;
+          b.y += b.vy;
+          b.rot += b.vrot;
+          if (b.rot > 16 || b.rot < -16) b.vrot = -b.vrot;
+
+          // Keep speed calm and cozy
+          const speed = Math.hypot(b.vx, b.vy);
+          const maxSpd = 1.6;
+          const minSpd = 0.24;
+          if (speed > maxSpd) {
+            b.vx = (b.vx / speed) * (speed * 0.96);
+            b.vy = (b.vy / speed) * (speed * 0.96);
+          } else if (speed < minSpd && speed > 0.001) {
+            b.vx = (b.vx / speed) * (speed + 0.01);
+            b.vy = (b.vy / speed) * (speed + 0.01);
+          }
+        }
+      }
+
+      resolveCollisions(false);
+      renderAll();
+      requestAnimationFrame(step);
+    }
+
+    // Create DOM elements
+    for (const item of ITEMS) {
+      const el = document.createElement("div");
+      el.className = "pastry";
+      el.title = item.name + "（可拖拽移动）";
+      if (item.svg) {
+        el.innerHTML = BAO_SVGS[item.svg];
+      } else {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.name;
+        el.appendChild(img);
+      }
+      stage.appendChild(el);
+
+      const body = {
+        el,
+        baseSize: item.size,
+        size: item.size,
+        r: item.size * 0.45,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        vrot: 0
+      };
+
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        dragged = body;
+        el.classList.add("dragging");
+        el.setPointerCapture(e.pointerId);
+        dragOffsetX = body.x - e.clientX;
+        dragOffsetY = body.y - e.clientY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      });
+
+      el.addEventListener("pointermove", (e) => {
+        if (dragged !== body) return;
+        body.x = e.clientX + dragOffsetX;
+        body.y = e.clientY + dragOffsetY;
+        body.vx = (e.clientX - lastPointerX) * 0.18;
+        body.vy = (e.clientY - lastPointerY) * 0.18;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      });
+
+      const endDrag = () => {
+        if (dragged !== body) return;
+        el.classList.remove("dragging");
+        dragged = null;
+      };
+      el.addEventListener("pointerup", endDrag);
+      el.addEventListener("pointercancel", endDrag);
+
+      bodies.push(body);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      drifting = !drifting;
+      toggleBtn.textContent = drifting ? "暂停飘动" : "继续飘动";
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      placeNonOverlapping();
+    });
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        placeNonOverlapping();
+      }, 150);
+    });
+
+    placeNonOverlapping();
+    requestAnimationFrame(step);
+  </script>
 </body>
 </html>
-

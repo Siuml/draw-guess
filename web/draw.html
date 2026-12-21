@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>抽签工具 - 云端联机版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>🎲 抽签工具</h1>
+      <p>上传 Excel，创建房间，群组联机抽签</p>
+      <nav class="app-nav"><a href="werewolf.html">🐺 进入狼人杀</a></nav>
+    </header>
+
+    <!-- 首页 -->
+    <section id="view-home" class="view">
+      <div class="home-grid">
+        <div class="card home-card" id="btn-create">
+          <div class="home-icon">🏠</div>
+          <h2>创建房间</h2>
+          <p>上传 Excel 素材，生成房间号邀请朋友加入</p>
+        </div>
+        <div class="card home-card" id="btn-join">
+          <div class="home-icon">🚪</div>
+          <h2>加入房间</h2>
+          <p>输入房间号加入已有的抽签房间</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 创建房间 -->
+    <section id="view-create" class="view" style="display:none;">
+      <div class="card">
+        <h2>创建房间</h2>
+        <label>你的昵称
+          <input id="create-name" type="text" placeholder="例如：小明" maxlength="20" />
+        </label>
+        <label>房间名称（可选）
+          <input id="create-room-name" type="text" placeholder="给房间起个名字" maxlength="30" />
+        </label>
+        <label>上传 Excel 素材
+          <input id="create-file" type="file" accept=".xlsx,.xls" />
+        </label>
+        <p class="hint">使用第一个工作表，第一行为表头，从第二行开始是候选内容。</p>
+        <div id="create-file-info" class="info"></div>
+
+        <div id="create-column-section" style="display:none; margin-top: 10px;">
+          <label>选择素材所在列
+            <select id="create-column-select"></select>
+          </label>
+          <div class="inline-info">
+            <span>素材数：<span id="create-material-count">0</span></span>
+          </div>
+        </div>
+
+        <label>管理员密码（可选，留空则无管理员）
+          <input id="create-admin-password" type="password" placeholder="设置管理员密码" maxlength="20" />
+        </label>
+        <button id="btn-create-room" class="btn-full" disabled>创建房间</button>
+        <div id="create-msg" class="msg"></div>
+      </div>
+      <button class="btn-back" id="btn-back-create">← 返回首页</button>
+    </section>
+
+    <!-- 加入房间 -->
+    <section id="view-join" class="view" style="display:none;">
+      <div class="card">
+        <h2>加入房间</h2>
+        <label>房间号
+          <input id="join-code" type="text" placeholder="输入 6 位房间号" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center;" />
+        </label>
+        <label>你的昵称
+          <input id="join-name" type="text" placeholder="例如：小红" maxlength="20" />
+        </label>
+        <button id="btn-join-room" class="btn-full">加入房间</button>
+        <div id="join-msg" class="msg"></div>
+      </div>
+      <button class="btn-back" id="btn-back-join">← 返回首页</button>
+    </section>
+
+    <!-- 房间内 -->
+    <section id="view-room" class="view" style="display:none;">
+      <div class="room-header card">
+        <div class="room-title-row">
+          <div>
+            <h2 id="room-title">房间</h2>
+            <span class="room-code">房间号：<strong id="room-code-display"></strong></span>
+            <button id="btn-admin-login" class="secondary small" style="display:none;">🔑 管理员登录</button>
+            <span id="admin-badge" class="tag admin-tag" style="display:none;">👑 管理员</span>
+          </div>
+          <button id="btn-leave" class="secondary">离开房间</button>
+        </div>
+      </div>
+
+      <div class="room-grid">
+        <div class="card">
+          <h2>👥 成员 (<span id="member-count">0</span>)</h2>
+          <ul id="member-list" class="member-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>📦 素材状态</h2>
+          <div class="stat-row">
+            <div class="stat">
+              <span class="stat-num" id="total-materials">0</span>
+              <span class="stat-label">总素材</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num" id="available-materials">0</span>
+              <span class="stat-label">剩余可用</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="host-controls" style="display:none;">
+        <h2>🎯 抽签控制</h2>
+        <div class="controls">
+          <button id="btn-draw" class="btn-big">🎲 开始本轮抽签</button>
+          <button id="btn-reset" class="secondary">🔄 重置素材</button>
+        </div>
+        <div id="draw-msg" class="msg"></div>
+      </div>
+
+      <div class="card" id="current-round" style="display:none;">
+        <h2>📋 本轮结果</h2>
+        <div class="round-summary" id="round-summary"></div>
+        <div class="table-wrapper">
+          <table id="result-table">
+            <thead><tr><th>成员</th><th>结果</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="my-result" id="my-result"></div>
+      </div>
+
+      <div class="card">
+        <h2>📜 抽签历史</h2>
+        <ul id="history-list" class="history-list"></ul>
+        <p class="placeholder" id="history-empty">还没有抽签记录</p>
+      </div>
+    </section>
+
+    <!-- 管理员登录弹窗 -->
+    <div id="admin-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-box">
+        <h3>🔑 管理员登录</h3>
+        <p class="modal-desc">输入管理员密码以查看所有人的结果</p>
+        <input id="admin-password-input" type="password" placeholder="管理员密码" maxlength="20" />
+        <div class="modal-buttons">
+          <button id="btn-admin-confirm" class="btn-full">确认</button>
+          <button id="btn-admin-cancel" class="secondary">取消</button>
+        </div>
+        <div id="admin-msg" class="msg"></div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p>云端联机版 · 创建房间邀请朋友一起抽签</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
