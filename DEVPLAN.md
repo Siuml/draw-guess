@@ -29,7 +29,7 @@
 - [x] **P0-03** Windows 一键启动脚本 `启动抽签工具.bat` — `50bd4c0`（2026-07-30）
 - [ ] **P0-04** 整理并提交当前工作区未提交的工程配置改动（`.gitignore`、`.dockerignore`、`.env.example`、`docker-compose.yml`、`backend/Dockerfile`、`backend/auth-demo/package.json`、`backend/auth-demo/server.js`）
 - [ ] **P0-05** 清理/确认仓库根目录临时与调试残留文件（`_qa_test.xlsx`、`ngrok*.log`、`server-*.log`、`backend/auth-demo/cloudflared.*.log`、`backend/auth-demo/data/data.db`、`backend/auth-demo/data/werewolf.db`、`qa/_commit_msg_*.txt`）
-- [ ] **P0-06** 统一敏感配置与数据库密码安全策略（检查工作区 `server.js` 中 `admin_password` 是否明文存储、`.env` 未被提交）
+- [x] **P0-06** （已跳过）`admin_password` 存储安全复核 — 按 Barry 2026-12-21 明确指示不需要考虑存储安全问题（见 D-13）
 
 ### P1 核心功能 — 抽签工具（Draw Lots）
 
@@ -42,7 +42,7 @@
 
 - [x] **P1-W01** 狼人杀规则文档替换为最终版 [docs/code_artifact.md](docs/code_artifact.md)，已按 Barry 指示删除原 `docs/狼人杀规则.md`（未提交）
 - [x] **P1-W01b** 对照最终版规则 [docs/code_artifact.md](docs/code_artifact.md) 完成代码修改与专项实测（`run_guards.mjs` 1/1 PASS、`run_rules_v2.mjs` 10/10 PASS；`qa/lib.mjs` 已适配 3 词与无天使自动抽词） — `d9e374d`
-- [ ] **P1-W01c** （可选增强）如需要，补充「旁观者/上帝设词」角色模型，并将 `qa/run_regression.mjs` 等旧脚本对齐到最终版规则
+- [x] **P1-W01c** 已将 `qa/run_regression.mjs` 对齐到最终版规则 [docs/code_artifact.md](docs/code_artifact.md) 并复跑通过（旁观者/上帝手动设词暂保留为 P2 可选增强）
 - [x] **P1-W02** 建立狼人杀修复前基线锚点 — `42f7d59`（2026-09-25）
 - [x] **P1-W03** 修复 DEF-01/02/06：猜词入口增加存活校验与阶段白名单 — `09ef2ae`（2026-09-25）
 - [x] **P1-W04** 修复 DEF-04：投票第 2 轮启用独立票池，修复平票重投与弃票失效 — `fe9a168`（2026-09-25）

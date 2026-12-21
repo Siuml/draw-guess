@@ -2,6 +2,20 @@
 
 > 依据 `SYSTEM_GLOBAL.md` §14.1 建立。以下历史记录整理自 `g:\邹熙\darw` 的 Git 提交历史与 2026-12-21 工作区现状。
 
+## 2026-12-21（对齐 run_regression.mjs 与未完成事项）
+
+- **日期时间：** 2026-12-21 11:37
+- **关联任务编号：** P1-W01c / P0-06
+- **修改的文件列表：**
+  - 修改：`backend/auth-demo/qa/run_regression.mjs`
+  - 修改：`DEVPLAN.md`、`docs/decisions.md`、`docs/untested.md`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 指示以新规则 `docs/code_artifact.md` 为准对齐 `run_regression.mjs`：`REG-01` 改为狼杀制造死亡白板（因新规则禁白板常规黑夜杀人）；`REG-03` 改为验证不重复重置终局且轮次正常递增 `r2..r5`。按 Barry 指示关闭 `P0-06` 与 `U-10`（暂不考虑 `admin_password` 存储安全问题），新增决策 `D-13`。
+- **验证情况：**
+  - `node backend/auth-demo/qa/run_regression.mjs`：**通过（7/7 PASS, exit 0）**
+  - `node backend/auth-demo/qa/run_rules_v2.mjs`：**通过（10/10 PASS, exit 0）**
+  - `node backend/auth-demo/qa/run_guards.mjs`：**通过（1/1 PASS, exit 0）**
+- **对应 commit 编号：** 待提交
+
 ## 2026-12-21（完成依赖确认、规则专项验证与全量提交准备）
 
 - **日期时间：** 2026-12-21 11:36

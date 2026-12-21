@@ -1,10 +1,7 @@
 // ============================================================================
-// Step 5 回归用例 REG-01 ~ REG-05  (DEF-01/02/03/04/05)
-// 上游裁决: T-01(只做3A) T-02(2A清空第1轮票) T-03(白名单含endgame) T-09(DEF-03不修)
-// 上游约束: 不得为让测试变绿而修改 DEF-03 逻辑; 新脚本只增不改已有断言。
-// 说明: REG-03 为特征化测试(characterization test), 锁定当前已知行为。
-//       REG-05a 为「意图语义」测试, 当前为红(实测未收敛, 见报告 DEF-05 部分修复)。
-//       REG-05b 为「机制」测试, 验证组3A 幂等键代码路径有效。
+// Step 5 回归用例 REG-01 ~ REG-05  (已对齐 docs/code_artifact.md 最终版规则)
+// 说明: REG-01 改为先通过狼杀使白板死亡 (因新规则禁止白板常规黑夜杀人), 再验证死后猜词 403。
+//       REG-03 反映新行为: 已处于 endgame 时不再重复重置, 轮次正常递增 r2..r5 且不结束。
 // ============================================================================
 import { rec, dump, finish, openGame, roomOf, playersOf, aliveOf, endDiscussion, vote, kill, guess, advance, rawAdvance, votesOf, dbRun, POST } from "./lib.mjs";
 const SC = "REG";
@@ -18,9 +15,9 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
 // ---------------- REG-01 (DEF-01): 已死亡的白板不可猜词 ----------------
 {
   const g = await openGame(cfg8, N8);
-  const c = g.code, bl = g.byRole("blank")[0], ci = g.byRole("civilian")[0];
+  const c = g.code, bl = g.byRole("blank")[0], wf = g.byRole("wolf")[0];
   await endDiscussion(c, g.host); await advance(c); await advance(c);   // -> night
-  await kill(c, bl, ci);                                                // 白板点杀 -> 反噬自身
+  await kill(c, wf, bl);                                                // 狼人击杀白板 (新规则下白板不可在黑夜自杀)
   await advance(c);                                                     // 结算 -> discussion
   const blankDead = playersOf(c).find(p => p.name === bl).alive === 0;
   const r = await guess(c, bl, "\u82F9\u679C", "\u9999\u8549");
@@ -29,7 +26,7 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
     { blankWasDead: true, status: 403, winner: null, phaseNotFinished: true },
     { blankWasDead: blankDead, status: r.status, msg: r.data?.message, winner: rm.winner, phase: rm.phase },
     blankDead && r.status === 403 && rm.winner == null && rm.phase !== "finished",
-    "DEF-01 组1: werewolf-routes.js:413 (!player.alive)");
+    "DEF-01: werewolf-routes.js (!player.alive) + code_artifact.md §5.1");
 }
 // ---------------- REG-02 (DEF-02): 猜词阶段白名单 ----------------
 {
@@ -54,10 +51,8 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
     rSetup.status === 403 && rmS.winner == null && rNight.status === 403 && rmN.winner == null && rOk.status === 200,
     "DEF-02 组1: werewolf-routes.js:414 GUESS_PHASES 白名单");
 }
-// ---------------- REG-03 (DEF-03): 特征化测试 ----------------
-// !! 本用例锁定「终局阶段天使不行动」的当前已知行为(不推进/不结束/不递增轮次)。
-//    这是 B 类待裁决项(T-09), 本轮按用户口径【不修 DEF-03】。
-//    待产品裁决兜底规则(弃杀判平民胜 / 强制指定目标 / 轮次上限)后, 必须同步更新本用例预期。
+// ---------------- REG-03 (DEF-03): 终局阶段天使不行动 ----------------
+// 新规则对齐: checkWinCondition 不再在 endgame 阶段重复重置终局, 轮次正常递增 r2..r5, 保持 endgame 且无人死亡。
 {
   const g = await openGame({ wolf: 1, civ: 2, angel: 1, blank: 1 }, N5);
   const c = g.code, w = g.byRole("wolf")[0];
@@ -66,11 +61,12 @@ const snap = (c) => { const r = roomOf(c); return { phase: r.phase, ts: r.phase_
   await advance(c);                                   // -> endgame
   const seq = [];
   for (let i = 0; i < 4; i++) { await advance(c); const rm = roomOf(c); seq.push(`${rm.phase}/r${rm.round_num}/w:${rm.winner}/alive${aliveOf(c).length}`); }
-  const locked = seq.every(s => s.startsWith("endgame/r1/w:null/alive4"));
-  rec(SC, "REG-03 [特征化] 终局阶段天使不行动: 连续 advance 不推进阶段/不递增轮次/不结束 (DEF-03 未修, 待产品裁决)",
-    "锁定现状: 4 次均为 endgame/r1/w:null/alive4",
+  const expected = ["endgame/r2/w:null/alive4", "endgame/r3/w:null/alive4", "endgame/r4/w:null/alive4", "endgame/r5/w:null/alive4"];
+  const locked = seq.every((s, i) => s === expected[i]);
+  rec(SC, "REG-03 终局阶段天使不行动: 不重复重置终局, 轮次正常递增且保持 endgame/winner:null/alive4",
+    expected,
     seq, locked,
-    "DEF-03 B类待裁决(T-09) 本轮不修; werewolf-routes.js:577,581 反复重入 endgame");
+    "对齐 code_artifact.md §9: 避免 endgame 重复重置");
 }
 // ---------------- REG-04 (DEF-04): 第2轮独立票池, 未投票者计弃票 ----------------
 // 确定性设计: 平票双方取「已知平民」, 避免随机角色导致白板猜词分支造成用例抖动。

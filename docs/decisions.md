@@ -16,3 +16,4 @@
 | D-10 | `DEF-03` 暂不修复，`REG-03` 仅作特征化测试锁定当前行为 | 依据 QA 脚本头部注释记录的上游裁决 `T-09` | `backend/auth-demo/qa/run_regression.mjs` |
 | D-11 | （待确认）抽签后端 SQLite 文件从 `data.db` 切换为 `game_data.db` 并引入 `admin_password` 与 `reset_round_num` 字段 | 当前存在于未提交工作区 `server.js`，需 Barry 确认是否作为正式变更及是否补密码哈希 | 工作区 `git diff backend/auth-demo/server.js` |
 | D-12 | 狼人杀现行唯一规则文档为 `docs/code_artifact.md` | Barry 明确指示以 `code_artifact.md` 替代并删除原 `docs/狼人杀规则.md` | 2026-12-21 对话指令 |
+| D-13 | 抽签端暂不考虑 `admin_password` 存储安全问题；未完成事项以新规则 `docs/code_artifact.md` 为准 | Barry 明确指示对齐未完成事项、以新规则为主、不需要考虑存储安全问题 | 2026-12-21 对话指令 |
