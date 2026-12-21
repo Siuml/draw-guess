@@ -18,7 +18,7 @@
   - 纯函数单测（`werewolf-rules.js` + `password.js`）：**ALL PURE UNIT TESTS PASSED**
   - `wrangler dev --local` 冒烟测试（`scripts/smoke-local.mjs`）：**ALL LOCAL WORKER SMOKE TESTS PASSED**（覆盖健康检查、静态资源、动漫库查询/随机/501、抽签全生命周期、Auth 注册/登录/拒登、狼人杀核心流程）
   - 远端种子导入与线上 `wrangler deploy`：**未测试（Not Tested）**（本机 `wrangler` 未登录，见 `docs/untested.md` U-11）
-- **对应 commit 编号：** 未提交（待 Barry 确认后提交/推送）
+- **对应 commit 编号：** `8effc08`
 
 ## 2026-12-21（Bangumi 默认优先镜像源 + 保留官方源回退）
 
