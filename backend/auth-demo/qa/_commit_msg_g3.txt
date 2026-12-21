@@ -1,0 +1,21 @@
+fix(DEF-05): advance-phase 增加阶段实例幂等, 消除多客户端并发重复推进
+
+影响范围:
+  backend/auth-demo/werewolf-routes.js  setupWerewolfRoutes 头部 +1 行, advance-phase 端点 +6 行
+  仅新增 7 行, 无删除, 无其他文件改动 (T-01 裁决: 本轮只做 3A, 不含鉴权)
+
+改动内容:
+  新增进程内幂等表 consumedPhaseKeys: roomId -> 最近消费的 phase 键(最多8个)
+  键 = room.phase + "|" + room.phase_started_at
+  命中已消费键则返回 409 该阶段已推进
+  未新增 DB 字段, 无 schema 变更, 无数据迁移
+
+已知边界:
+  该幂等表为进程内存态, 仅适用于单实例部署(本服务为 sql.js 单进程);
+  多实例部署需持久化阶段版本号字段(本轮不做, 另行裁决)
+  未做调用者鉴权, 匿名推进仍可成功一次 (C15/D4 保持未修复)
+
+验证方式:
+  node backend/auth-demo/qa/run_regression.mjs  (REG-05)
+  注: 上轮 run_c.mjs C16 与 run_d.mjs D5 的断言被硬编码为 false,
+      按 §1.5 不重写已有断言, 故其行为收敛由 REG-05 证明

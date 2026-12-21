@@ -1,0 +1,599 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐺 狼人杀 - 模拟演示</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#1a1a2e;color:#e0e0e0;min-height:100vh}
+.app{max-width:800px;margin:0 auto;padding:20px}
+h1{text-align:center;color:#e94560;font-size:1.8rem;margin-bottom:4px}
+.subtitle{text-align:center;color:#8a8aaa;font-size:.85rem;margin-bottom:24px}
+
+/* Cards */
+.card{background:#16213e;border-radius:12px;padding:20px;margin-bottom:14px;border:1px solid rgba(255,255,255,.05)}
+.card h2{font-size:1.05rem;margin-bottom:10px;color:#e0e0e0}
+
+/* Phase banner */
+.phase-banner{text-align:center;padding:16px}
+.phase-badge{display:inline-block;padding:6px 20px;border-radius:20px;font-weight:700;font-size:1rem;background:#e94560;color:#fff}
+.phase-timer{font-size:2rem;font-weight:700;color:#e94560;margin:8px 0}
+.phase-desc{color:#8a8aaa;font-size:.85rem}
+.round-badge{color:#8a8aaa;font-size:.8rem}
+
+/* Role display */
+.role-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.role-card{background:rgba(255,255,255,.04);border-radius:10px;padding:14px;text-align:center;position:relative}
+.role-card.dead{opacity:.5;text-decoration:line-through}
+.role-card .icon{font-size:2rem;display:block}
+.role-card .name{font-weight:700;margin:4px 0}
+.role-card .role-tag{font-size:.75rem;padding:2px 10px;border-radius:10px;display:inline-block;margin:2px 0}
+.role-card .word{font-size:.8rem;color:#4ecca3;margin-top:2px}
+.role-tag.wolf{background:#ff6b6b;color:#000}
+.role-tag.civilian{background:#4ecdc4;color:#000}
+.role-tag.angel{background:#ffe66d;color:#000}
+.role-tag.blank{background:#a29bfe;color:#000}
+.role-tag.unknown{background:rgba(255,255,255,.1);color:#8a8aaa}
+.dead-badge{position:absolute;top:8px;right:8px;font-size:1.2rem}
+
+/* Action area */
+.action-area{text-align:center}
+.btn{display:inline-block;padding:10px 24px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-family:inherit;color:#fff;margin:4px;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:#e94560}
+.btn-secondary{background:#0f3460}
+.btn-success{background:#4ecca3;color:#000}
+.btn-danger{background:#e94560}
+.btn-warning{background:#ffe66d;color:#000}
+.btn-block{display:block;width:100%;margin:8px 0;padding:12px;font-size:1rem}
+.kill-select{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-size:.9rem;margin-right:8px;min-width:120px}
+.word-input{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-size:.9rem;margin:4px;width:120px}
+
+/* Log */
+.log{max-height:250px;overflow-y:auto;font-size:.82rem;color:#8a8aaa}
+.log .entry{margin-bottom:4px;padding:4px 8px;border-left:2px solid #e94560;background:rgba(255,255,255,.02);border-radius:0 6px 6px 0}
+.log .entry.night{border-left-color:#a29bfe}
+.log .entry.vote{border-left-color:#ffe66d}
+.log .entry.result{border-left-color:#4ecca3}
+.log .entry.death{border-left-color:#ff6b6b}
+
+/* Setup */
+.setup-row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.setup-label{width:70px;font-weight:600}
+.setup-btn{width:28px;height:28px;border-radius:50%;background:#0f3460;color:#fff;border:none;cursor:pointer;font-size:1rem}
+.setup-count{font-size:1.1rem;font-weight:700;min-width:24px;text-align:center}
+.setup-hint{font-size:.75rem;color:#8a8aaa}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset-btn{padding:4px 12px;background:#0f3460;color:#e0e0e0;border:none;border-radius:14px;cursor:pointer;font-size:.78rem}
+.preset-btn:hover{background:#e94560}
+
+/* Words setup */
+.word-setup{text-align:center}
+.word-setup label{display:block;margin:8px 0}
+.word-setup input{width:180px;margin-top:4px}
+.words-hint{font-size:.78rem;color:#8a8aaa;margin:8px 0}
+
+/* Result */
+.result-banner{text-align:center;padding:20px}
+.result-banner .winner-icon{font-size:3rem;display:block}
+.result-banner .winner-text{font-size:1.3rem;font-weight:700;margin:8px 0}
+
+/* Tabs */
+.tab-bar{display:flex;gap:0;margin-bottom:14px}
+.tab-btn{flex:1;padding:10px;background:#16213e;border:2px solid transparent;color:#8a8aaa;cursor:pointer;font-size:.85rem;text-align:center;border-radius:8px 8px 0 0}
+.tab-btn.active{border-bottom-color:#e94560;color:#e94560}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🐺 狼人杀 · 模拟演示</h1>
+<p class="subtitle">完全浏览器端运行 · 单机模拟完整游戏流程</p>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('setup')">⚙️ 配置</button>
+  <button class="tab-btn" onclick="switchTab('game')">🎮 游戏</button>
+  <button class="tab-btn" onclick="switchTab('log')">📜 日志</button>
+</div>
+
+<!-- ====== Setup Tab ====== -->
+<div id="tab-setup">
+  <div class="card">
+    <h2>⚙️ 身份配置</h2>
+    <div class="setup-row"><span class="setup-label">🐺 狼人</span><button class="setup-btn" onclick="adj('wolf',-1)">−</button><span class="setup-count" id="cfg-wolf">1</span><button class="setup-btn" onclick="adj('wolf',1)">+</button><span class="setup-hint">可选</span></div>
+    <div class="setup-row"><span class="setup-label">👤 平民</span><button class="setup-btn" onclick="adj('civilian',-1)">−</button><span class="setup-count" id="cfg-civilian">2</span><button class="setup-btn" onclick="adj('civilian',1)">+</button><span class="setup-hint">≥1</span></div>
+    <div class="setup-row"><span class="setup-label">👼 天使</span><button class="setup-btn" onclick="adj('angel',-1)">−</button><span class="setup-count" id="cfg-angel">1</span><button class="setup-btn" onclick="adj('angel',1)">+</button><span class="setup-hint">可选</span></div>
+    <div class="setup-row"><span class="setup-label">📋 白板</span><button class="setup-btn" onclick="adj('blank',-1)">−</button><span class="setup-count" id="cfg-blank">1</span><button class="setup-btn" onclick="adj('blank',1)">+</button><span class="setup-hint">≥1</span></div>
+    <p style="text-align:center;color:#e94560;margin:8px 0">总人数: <strong id="cfg-total">5</strong></p>
+    <div class="preset-bar">
+      <span style="font-size:.78rem;color:#8a8aaa">推荐:</span>
+      <button class="preset-btn" onclick="preset(5)">5人局</button>
+      <button class="preset-btn" onclick="preset(6)">6人局</button>
+      <button class="preset-btn" onclick="preset(7)">7人局</button>
+      <button class="preset-btn" onclick="preset(8)">8人局</button>
+      <button class="preset-btn" onclick="preset(0)">纯平民</button>
+    </div>
+  </div>
+
+  <div class="card word-setup">
+    <h2>📝 设置词语</h2>
+    <label>🐺 狼人词 <input class="word-input" id="word-wolf" value="沙发" maxlength="10"></label>
+    <label>👤 平民词 <input class="word-input" id="word-civilian" value="椅子" maxlength="10"></label>
+    <label>📋 白板提示 <input class="word-input" id="word-blank" value="家具" maxlength="10"></label>
+    <p class="words-hint">💡 两个词应有衍生关系（近义词/同类词）</p>
+    <button class="btn btn-primary btn-block" onclick="startGame()">🎯 开始游戏</button>
+  </div>
+</div>
+
+<!-- ====== Game Tab ====== -->
+<div id="tab-game" style="display:none">
+  <div class="card phase-banner">
+    <span class="phase-badge" id="phase-badge">💬 讨论</span>
+    <div class="phase-timer" id="phase-timer">3:00</div>
+    <p class="phase-desc" id="phase-desc">自由讨论，找出狼人</p>
+    <p class="round-badge">第 <span id="round-num">1</span> 轮</p>
+  </div>
+
+  <div class="card">
+    <h2>👥 玩家状态</h2>
+    <div class="role-cards" id="role-cards"></div>
+  </div>
+
+  <div class="card action-area" id="action-panel">
+    <!-- Dynamic content -->
+  </div>
+
+  <div class="card" id="result-card" style="display:none">
+    <!-- Game over result -->
+  </div>
+</div>
+
+<!-- ====== Log Tab ====== -->
+<div id="tab-log" style="display:none">
+  <div class="card">
+    <h2>📜 游戏日志</h2>
+    <div class="log" id="game-log"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ====== State ======
+const G = {
+  phase: 'setup',
+  round: 0,
+  timer: null,
+  secLeft: 0,
+  wolfWord: '', civilianWord: '', blankHint: '',
+  players: [],
+  cfg: { wolf:1, civilian:2, angel:1, blank:1 },
+  logs: [],
+  selectedTarget: null,
+  voted: new Set(),
+  nightActed: new Set()
+};
+
+const RP = { wolf:'🐺狼人', civilian:'👤平民', angel:'👼天使', blank:'📋白板' };
+const $ = id => document.getElementById(id);
+
+function log(msg, type) {
+  G.logs.unshift({ msg, type: type||'', time: new Date().toLocaleTimeString() });
+  renderLog();
+}
+
+// ====== Config ======
+function adj(role, d) {
+  const min = (role==='wolf'||role==='angel')?0:1;
+  G.cfg[role] = Math.max(min, G.cfg[role]+d);
+  $('cfg-'+role).textContent = G.cfg[role];
+  $('cfg-total').textContent = Object.values(G.cfg).reduce((a,b)=>a+b,0);
+}
+function preset(n) {
+  const p = n===5?{wolf:1,civilian:2,angel:1,blank:1}
+    : n===6?{wolf:1,civilian:3,angel:1,blank:1}
+    : n===7?{wolf:2,civilian:3,angel:1,blank:1}
+    : n===8?{wolf:2,civilian:4,angel:1,blank:1}
+    : {wolf:0,civilian:4,angel:0,blank:1};
+  G.cfg = p;
+  for (const [k,v] of Object.entries(p)) $('cfg-'+k).textContent = v;
+  $('cfg-total').textContent = Object.values(p).reduce((a,b)=>a+b,0);
+}
+
+// ====== Tab ======
+function switchTab(tab) {
+  ['setup','game','log'].forEach(t => $(`tab-${t}`).style.display = t===tab?'block':'none');
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', b.textContent.includes(tab==='setup'?'配置':tab==='game'?'游戏':'日志')));
+}
+
+// ====== Start Game ======
+function startGame() {
+  G.wolfWord = $('word-wolf').value.trim() || '沙发';
+  G.civilianWord = $('word-civilian').value.trim() || '椅子';
+  G.blankHint = $('word-blank').value.trim() || '家具';
+  G.round = 0;
+  G.voted.clear();
+  G.nightActed.clear();
+
+  // Generate player names
+  const names = ['小明','小红','小刚','小美','小华','小李','小王','小赵'];
+  const total = Object.values(G.cfg).reduce((a,b)=>a+b,0);
+  const roles = [];
+  for (let i=0;i<G.cfg.wolf;i++) roles.push('wolf');
+  for (let i=0;i<G.cfg.civilian;i++) roles.push('civilian');
+  for (let i=0;i<G.cfg.angel;i++) roles.push('angel');
+  for (let i=0;i<G.cfg.blank;i++) roles.push('blank');
+  roles.sort(()=>Math.random()-.5);
+
+  G.players = names.slice(0,total).map((n,i)=>({
+    name:n, role:roles[i], alive:true, isHost:i===0
+  }));
+
+  log('🎯 游戏开始！词语: 🐺'+G.wolfWord+' 👤'+G.civilianWord+' 📋'+G.blankHint);
+  log('🔮 身份已随机分配');
+
+  // Determine start phase
+  if (G.cfg.wolf===0) {
+    if (G.cfg.angel>0) { G.phase='endgame'; log('⚡ 无狼人+有天使 → 直接进入终局阶段'); }
+    else { G.phase='discussion'; log('⚡ 纯平民局 → 开始自由讨论'); }
+  } else {
+    G.phase='discussion';
+  }
+
+  G.round = 1;
+  switchTab('game');
+  renderGame();
+  startTimer();
+}
+
+// ====== Timer ======
+function startTimer() {
+  clearInterval(G.timer);
+  const durations = { discussion:180, voting:60, voting2:60, night:30, endgame:30 };
+  G.secLeft = durations[G.phase] || 0;
+  G.timer = setInterval(() => {
+    G.secLeft--;
+    $('phase-timer').textContent = Math.floor(G.secLeft/60)+':'+String(G.secLeft%60).padStart(2,'0');
+    $('phase-timer').style.color = G.secLeft<=10?'#e94560':'#e94560';
+    if (G.secLeft<=0) { clearInterval(G.timer); advancePhase(); }
+  }, 1000);
+}
+
+// ====== Render Game ======
+function renderGame() {
+  const phaseNames = { discussion:'💬 讨论', voting:'🗳️ 投票', voting2:'🗳️ 第二轮投票', night:'🌙 黑夜', endgame:'⚔️ 终局', finished:'🏆 结束' };
+  const phaseDescs = { discussion:'自由讨论，找出狼人', voting:'投票出局一名玩家', voting2:'平票重投', night:'黑夜行动中...', endgame:'狼人全灭！天使必须每夜杀人', finished:'游戏结束' };
+
+  $('phase-badge').textContent = phaseNames[G.phase]||G.phase;
+  $('phase-desc').textContent = phaseDescs[G.phase]||'';
+  $('round-num').textContent = G.round;
+
+  // Player cards
+  const cards = $('role-cards');
+  cards.innerHTML = G.players.map(p => {
+    const word = p.role==='wolf'?G.wolfWord : p.role==='civilian'?G.civilianWord : p.role==='angel'?(G.wolfWord+'+'+G.civilianWord) : G.blankHint;
+    const roleTag = G.phase==='finished' ? p.role : (p.role==='wolf'||p.role==='blank')&&!p.alive ? p.role : 'unknown';
+    return `<div class="role-card${p.alive?'':' dead'}">
+      ${p.alive?'':'<span class="dead-badge">💀</span>'}
+      <span class="icon">${p.role==='wolf'?'🐺':p.role==='civilian'?'👤':p.role==='angel'?'👼':'📋'}</span>
+      <div class="name">${p.name}${p.isHost?' 👑':''}</div>
+      <span class="role-tag ${roleTag==='unknown'?'unknown':roleTag}">${p.alive&&roleTag==='unknown'?'???' : RP[p.role]||p.role}</span>
+      ${!p.alive?'':`<div class="word">词: ${word}</div>`}
+    </div>`;
+  }).join('');
+
+  // Action panel
+  const panel = $('action-panel');
+  const alive = G.players.filter(p=>p.alive);
+  const aliveCount = alive.length;
+
+  if (G.phase==='discussion') {
+    panel.innerHTML = `<h2>💬 讨论阶段</h2>
+      <p style="color:#8a8aaa;font-size:.85rem">玩家通过语音/文字自由讨论，房主可提前结束</p>
+      <p style="font-size:.8rem;color:#8a8aaa">💡 讨论中会暴露两组不同的词，词少的一组是狼人</p>
+      <button class="btn btn-warning btn-block" onclick="advancePhase()">⏩ 提前结束讨论</button>`;
+  } else if (G.phase==='voting'||G.phase==='voting2') {
+    const targets = alive.filter(p => !G.voted.has(p.name));
+    panel.innerHTML = `<h2>🗳️ ${G.phase==='voting'?'第一轮':'第二轮'}投票</h2>
+      <p style="color:#8a8aaa;font-size:.85rem">选择要投票出局的玩家</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0">
+        ${targets.map(p => `<button class="btn btn-secondary" onclick="doVote('${p.name}')">${p.name}</button>`).join('')}
+      </div>
+      ${G.voted.size>0?`<p style="font-size:.8rem">已投票: ${[...G.voted].join(', ')}</p>`:''}
+      ${targets.length===0 ? '<button class="btn btn-primary btn-block" onclick="advancePhase()">所有人已投票 → 结算</button>' : ''}
+      <button class="btn btn-secondary btn-block" onclick="advancePhase()" style="margin-top:4px">⏩ 跳过投票</button>`;
+  } else if (G.phase==='night') {
+    const notActed = alive.filter(p => !G.nightActed.has(p.name));
+    panel.innerHTML = `<h2>🌙 黑夜行动</h2>
+      <p style="color:#8a8aaa;font-size:.85rem;margin-bottom:8px">每人最多1次行动 | 🐺狼人选目标杀 | 👤非狼人点杀则自杀</p>
+      ${notActed.length>0 ? `
+        <select id="kill-target" class="kill-select">
+          <option value="">选择目标...</option>
+          ${alive.filter(p=>p.name!==notActed[0].name||notActed.length>1?p.name!==notActed[0].name:p.name!==notActed[0].name).map(p=>`<option value="${p.name}">${p.name}</option>`).join('')}
+        </select>
+        <button class="btn btn-danger" onclick="doKill('${notActed[0].name}')">🔪 ${notActed[0].name} 行动</button>
+        <p style="font-size:.78rem;color:#ff6b6b;margin-top:4px">⚠️ 仅狼人杀目标有效，非狼人点杀=自杀</p>
+      ` : '<p>所有人已行动</p>'}
+      ${G.nightActed.size>0?`<p style="font-size:.8rem;margin-top:8px">已行动: ${[...G.nightActed].join(', ')}</p>`:''}
+      <button class="btn btn-primary btn-block" onclick="advancePhase()" style="margin-top:8px">🌅 结束黑夜</button>`;
+  } else if (G.phase==='endgame') {
+    const angel = G.players.find(p=>p.role==='angel'&&p.alive);
+    const notActed = alive.filter(p => !G.nightActed.has(p.name) && p.role==='angel');
+    panel.innerHTML = `<h2>⚔️ 终局阶段</h2>
+      <p style="color:#8a8aaa;font-size:.85rem">狼人全灭，天使存活！天使必须每夜杀人</p>
+      ${angel?'<p style="color:#ffe66d">👼 '+angel.name+' (天使) 必须选择目标</p>':''}
+      ${notActed.length>0 ? `
+        <select id="kill-target" class="kill-select">
+          <option value="">选择目标...</option>
+          ${alive.filter(p=>p.name!==notActed[0].name).map(p=>`<option value="${p.name}">${p.name}</option>`).join('')}
+        </select>
+        <button class="btn btn-danger" onclick="doKill('${notActed[0].name}')">🔪 ${notActed[0].name} 行动</button>
+      ` : '<p>天使已行动</p>'}
+      <button class="btn btn-primary btn-block" onclick="advancePhase()" style="margin-top:8px">🌅 结算</button>
+      <p class="words-hint">💡 白板可随时猜词（需猜对🐺词+👤词）</p>
+      <div style="margin-top:8px">
+        <input class="word-input" id="guess-wolf" placeholder="猜狼人词">
+        <input class="word-input" id="guess-civilian" placeholder="猜平民词">
+        <button class="btn btn-warning" onclick="doGuess()">📋 白板猜词</button>
+      </div>`;
+  } else if (G.phase==='finished') {
+    panel.style.display = 'none';
+    renderResult();
+  }
+
+  // Check 3-player rule
+  if (aliveCount<=3 && alive.some(p=>p.role==='blank')) {
+    endGame('blank', '📋 存活≤3人且包含白板，白板直接获胜！');
+    return;
+  }
+  if (aliveCount<=3 && !alive.some(p=>p.role==='blank') && alive.some(p=>p.role==='wolf') && G.cfg.wolf>0) {
+    endGame('wolf', '🐺 存活≤3人且无白板，狼人获胜！');
+    return;
+  }
+}
+
+// ====== Actions ======
+function doVote(name) {
+  G.voted.add(name);
+  log('🗳️ 投票: → '+name, 'vote');
+  renderGame();
+
+  const alive = G.players.filter(p=>p.alive);
+  if (G.voted.size >= alive.length) advancePhase();
+}
+
+function doKill(actor) {
+  const target = $('kill-target')?.value;
+  if (!target) { alert('请选择目标'); return; }
+  G.nightActed.add(actor);
+  const isWolf = G.players.find(p=>p.name===actor)?.role==='wolf';
+  const isEndgame = G.phase==='endgame';
+  const isAngel = G.players.find(p=>p.name===actor)?.role==='angel';
+
+  if (isEndgame && isAngel) {
+    G._endgameTarget = target;
+    log('👼 '+actor+' (天使) → 杀 '+target, 'night');
+  } else if (isWolf) {
+    G._wolfTargets = G._wolfTargets || new Set();
+    G._wolfTargets.add(target);
+    log('🐺 '+actor+' (狼人) → 杀 '+target, 'night');
+  } else {
+    G._suicides = G._suicides || new Set();
+    G._suicides.add(actor);
+    log('👤 '+actor+' (非狼人) → 误杀自杀!', 'night');
+  }
+  renderGame();
+}
+
+function doGuess() {
+  const gw = ($('guess-wolf')?.value||'').trim();
+  const gc = ($('guess-civilian')?.value||'').trim();
+  if (!gw||!gc) { alert('请填写两个猜测'); return; }
+  if (gw===G.wolfWord && gc===G.civilianWord) {
+    endGame('blank', '📋 白板猜对两词，白板获胜！🎉');
+  } else {
+    log('📋 白板猜错 → 白板死亡！', 'death');
+    const blank = G.players.find(p=>p.role==='blank'&&p.alive);
+    if (blank) blank.alive = false;
+    checkEndCondition();
+  }
+}
+
+// ====== Phase Logic ======
+function advancePhase() {
+  clearInterval(G.timer);
+
+  if (G.phase==='discussion') {
+    G.phase = 'voting';
+    G.voted.clear();
+    log('⏩ 讨论结束 → 投票阶段', 'vote');
+  } else if (G.phase==='voting') {
+    resolveVoting();
+    if (G.phase==='voting') return; // stayed in voting
+  } else if (G.phase==='voting2') {
+    resolveVoting();
+    if (G.phase==='voting2') return;
+  } else if (G.phase==='night') {
+    resolveNight();
+    if (G.phase==='finished') return;
+  } else if (G.phase==='endgame') {
+    resolveNight();
+    if (G.phase==='finished') return;
+  }
+
+  if (G.phase!=='finished') startTimer();
+  renderGame();
+}
+
+function resolveVoting() {
+  if (G.voted.size===0) {
+    if (G.phase==='voting') {
+      G.phase='voting2';
+      G.voted.clear();
+      log('🗳️ 无人投票 → 第二轮投票', 'vote');
+      return;
+    } else {
+      G.phase='night';
+      G.nightActed.clear();
+      G._wolfTargets = new Set();
+      G._suicides = new Set();
+      log('🗳️ 两轮无人投票 → 跳过, 进入黑夜', 'vote');
+      G.round++;
+      return;
+    }
+  }
+
+  // Count votes
+  const tally = {};
+  for (const v of G.voted) { tally[v] = (tally[v]||0)+1; }
+  const maxVotes = Math.max(...Object.values(tally));
+  const top = Object.entries(tally).filter(([,c])=>c===maxVotes).map(([n])=>n);
+
+  if (top.length===1) {
+    const target = top[0];
+    const p = G.players.find(p=>p.name===target);
+    p.alive = false;
+    log('🗳️ '+target+' 票数最多 → 被投票出局 ('+maxVotes+'票)', 'death');
+    if (checkEndCondition()) return;
+    G.phase='night';
+    G.nightActed.clear();
+    G._wolfTargets = new Set();
+    G._suicides = new Set();
+    G.round++;
+  } else {
+    if (G.phase==='voting') {
+      G.phase='voting2';
+      G.voted.clear();
+      log('🗳️ 平票('+top.join(',')+') → 第二轮投票', 'vote');
+    } else {
+      G.phase='night';
+      G.nightActed.clear();
+      G._wolfTargets = new Set();
+      G._suicides = new Set();
+      log('🗳️ 第二轮仍平票 → 跳过投票, 进入黑夜', 'vote');
+      G.round++;
+    }
+  }
+}
+
+function resolveNight() {
+  const deadSet = new Set();
+  if (G._wolfTargets) for (const t of G._wolfTargets) deadSet.add(t);
+  if (G._suicides) for (const s of G._suicides) deadSet.add(s);
+  if (G._endgameTarget) deadSet.add(G._endgameTarget);
+
+  if (deadSet.size===0) {
+    log('🌙 黑夜无人行动 → 无人死亡', 'night');
+  } else {
+    for (const name of deadSet) {
+      const p = G.players.find(p=>p.name===name);
+      if (p) { p.alive = false; log('💀 '+name+' 死亡', 'death'); }
+    }
+  }
+
+  G._wolfTargets = new Set();
+  G._suicides = new Set();
+  G._endgameTarget = null;
+  G.nightActed.clear();
+  G.voted.clear();
+
+  if (checkEndCondition()) return;
+
+  if (G.phase==='endgame') {
+    G.round++;
+    // Stay in endgame
+  } else {
+    G.phase='discussion';
+  }
+}
+
+function checkEndCondition() {
+  const alive = G.players.filter(p=>p.alive);
+  const aliveWolves = alive.filter(p=>p.role==='wolf');
+  const aliveCivPlusAngel = alive.filter(p=>p.role==='civilian'||p.role==='angel');
+  const aliveBlank = alive.filter(p=>p.role==='blank');
+
+  // Priority 1: 3 alive including blank
+  if (alive.length<=3 && aliveBlank.length>0) {
+    endGame('blank', '📋 存活≤3人且包含白板 → 白板直接获胜！');
+    return true;
+  }
+
+  // Priority 3: wolves >= civilians+angels
+  if (aliveWolves.length>0 && aliveWolves.length >= aliveCivPlusAngel.length) {
+    endGame('wolf', '🐺 存活狼人数≥平民数 → 狼人获胜！');
+    return true;
+  }
+
+  // Priority 4: all wolves dead
+  if (aliveWolves.length===0 && G.cfg.wolf>0) {
+    if (G.cfg.angel>0 && alive.some(p=>p.role==='angel')) {
+      G.phase='endgame';
+      G.nightActed.clear();
+      log('⚔️ 狼人全灭+天使存活 → 进入终局阶段！', 'result');
+      return false;
+    } else {
+      endGame('civilian', '👤 所有狼人已死 → 平民阵营获胜！');
+      return true;
+    }
+  }
+
+  // No wolves + no angels: civilian auto-win when wolves dead
+  if (G.cfg.wolf===0 && G.cfg.angel===0) {
+    endGame('civilian', '👤 纯平民局 → 平民阵营获胜！');
+    return true;
+  }
+
+  return false;
+}
+
+function endGame(winner, msg) {
+  clearInterval(G.timer);
+  G.phase='finished';
+  log('🏆 ' + msg, 'result');
+  renderResult(winner, msg);
+}
+
+function renderResult(winner, msg) {
+  const icons = { wolf:'🐺', civilian:'👤', blank:'📋' };
+  $('result-card').style.display = 'block';
+  $('result-card').innerHTML = `
+    <div class="result-banner">
+      <span class="winner-icon">${icons[winner]||'🏆'}</span>
+      <div class="winner-text">${msg||(winner==='blank'?'白板获胜！':winner==='wolf'?'狼人获胜！':'平民获胜！')}</div>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn btn-primary" onclick="resetGame()">🔄 再来一局</button>
+    </div>`;
+
+  $('action-panel').style.display = 'none';
+  renderGame();
+}
+
+function resetGame() {
+  clearInterval(G.timer);
+  G.phase='setup';
+  G.round=0;
+  G.players=[];
+  G.logs=[];
+  G.voted.clear();
+  G.nightActed.clear();
+  G._wolfTargets=null;
+  G._suicides=null;
+  G._endgameTarget=null;
+  $('result-card').style.display='none';
+  $('action-panel').style.display='block';
+  switchTab('setup');
+  renderAll();
+}
+
+function renderLog() {
+  $('game-log').innerHTML = G.logs.slice(0,50).map(l =>
+    `<div class="entry ${l.type}">[${l.time}] ${l.msg}</div>`
+  ).join('');
+}
+
+function renderAll() { renderGame(); renderLog(); }
+</script>
+</body>
+</html>

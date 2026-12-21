@@ -27,21 +27,51 @@ WW("ww-back-create").onclick = () => showView("home");
 WW("ww-back-join").onclick = () => showView("home");
 
 // ====== Role Config ======
-function adjRole(r, d) { const min = (r==="wolf"||r==="angel")?0:1; S.roleConfig[r] = Math.max(min, S.roleConfig[r]+d); WW("ww-"+r+"-count").textContent = S.roleConfig[r]; updateTotal(); }
+function validateRoleConfigUI(cfg) {
+  if (cfg.blank !== 1) return "白板人数固定为 1 人";
+  if (cfg.civilian < 1) return "平民人数至少为 1 人";
+  if (cfg.wolf < 0) return "狼人人数不能为负数";
+  if (cfg.angel !== 0 && cfg.angel !== 1) return "天使人数仅支持 0 或 1 人";
+  if (cfg.wolf === 0 && cfg.angel > 0) return "禁用「无狼人 + 有天使」组合，无狼人时天使必须为 0";
+  const total = cfg.wolf + cfg.civilian + cfg.angel + cfg.blank;
+  if (total < 4) return "总人数至少为 4 人";
+  if (cfg.wolf >= cfg.civilian + cfg.angel) return "阵营不平衡：狼人数必须小于平民数 + 天使数";
+  return null;
+}
+function syncRoleConfigUI() {
+  if (S.roleConfig.wolf === 0) S.roleConfig.angel = 0;
+  S.roleConfig.blank = 1;
+  S.roleConfig.angel = Math.min(1, Math.max(0, S.roleConfig.angel));
+  Object.entries(S.roleConfig).forEach(([k, v]) => { const el = WW("ww-" + k + "-count"); if (el) el.textContent = v; });
+  const angelInc = WW("ww-angel-inc");
+  if (angelInc) angelInc.disabled = S.roleConfig.wolf === 0 || S.roleConfig.angel >= 1;
+  updateTotal();
+}
+function adjRole(r, d) {
+  if (r === "blank") return;
+  const min = (r === "wolf" || r === "angel") ? 0 : 1;
+  const max = r === "angel" ? 1 : 99;
+  if (r === "angel" && S.roleConfig.wolf === 0 && d > 0) return;
+  S.roleConfig[r] = Math.min(max, Math.max(min, S.roleConfig[r] + d));
+  syncRoleConfigUI();
+}
 function updateTotal() { WW("ww-total-count").textContent = Object.values(S.roleConfig).reduce((a,b)=>a+b,0); }
 
 document.querySelectorAll(".ww-count-btn").forEach(b => { b.onclick = () => adjRole(b.dataset.target, Number(b.dataset.dir)); });
 document.querySelectorAll(".ww-preset-btn").forEach(b => {
   b.onclick = () => {
     const cf = { "5":{wolf:1,civilian:2,angel:1,blank:1}, "6":{wolf:1,civilian:3,angel:1,blank:1}, "7":{wolf:2,civilian:3,angel:1,blank:1}, "8":{wolf:2,civilian:4,angel:1,blank:1}, "pure":{wolf:0,civilian:4,angel:0,blank:1} }[b.dataset.preset];
-    if (cf) { S.roleConfig = { ...cf }; Object.entries(cf).forEach(([k,v]) => WW("ww-"+k+"-count").textContent = v); updateTotal(); }
+    if (cf) { S.roleConfig = { ...cf }; syncRoleConfigUI(); }
   };
 });
+syncRoleConfigUI();
 
 // ====== Create Room ======
 WW("ww-btn-create-room").onclick = async () => {
   const name = WW("ww-create-name").value.trim();
   if (!name) { WW("ww-create-msg").textContent = "请输入昵称"; WW("ww-create-msg").className = "ww-msg err"; return; }
+  const cfgErr = validateRoleConfigUI(S.roleConfig);
+  if (cfgErr) { WW("ww-create-msg").textContent = cfgErr; WW("ww-create-msg").className = "ww-msg err"; return; }
   WW("ww-create-msg").textContent = "创建中..."; WW("ww-create-msg").className = "ww-msg"; WW("ww-btn-create-room").disabled = true;
   try {
     const r = await fetch("/api/werewolf/rooms", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ host_name:name, wolf_count:S.roleConfig.wolf, civilian_count:S.roleConfig.civilian, angel_count:S.roleConfig.angel, blank_count:S.roleConfig.blank, room_name:WW("ww-create-room-name").value.trim() }) });
@@ -213,8 +243,8 @@ function renderGame(room, players, me) {
 
   // Action areas
   const showVote = (phase==="voting"||phase==="voting2") && me?.alive;
-  const showNight = (phase==="night" && me?.alive) || (phase==="endgame" && me?.alive && me?.can_night_act);
-  const showGuess = me?.can_guess && me?.alive && phase!=="finished";
+  const showNight = (phase==="night" || phase==="endgame") && !!me?.alive && !!me?.can_night_act;
+  const showGuess = !!me?.can_guess && !!me?.alive && phase!=="finished";
   const showDiscuss = phase==="discussion";
   const showSpeak = phase==="discussion";
   const showResult = phase==="finished";
@@ -232,6 +262,15 @@ function renderGame(room, players, me) {
   WW("ww-night-result").style.display = "none";
 
   if (showVote) renderVoteTargets(players);
+  if (showGuess) {
+    const noWolf = room.wolf_count === 0;
+    const gwWrap = WW("ww-guess-wolf-wrap");
+    const gh = WW("ww-guess-hint");
+    if (gwWrap) gwWrap.style.display = noWolf ? "none" : "block";
+    if (gh) gh.textContent = noWolf
+      ? "无狼人局：只需猜对平民词即可获胜（忽略空格与繁简）！"
+      : "猜对狼人词和平民词即可获胜（不区分顺序，忽略空格与繁简）！";
+  }
   if (showNight) {
     WW("ww-night-hint").textContent = phase==="endgame" ? "终局阶段：天使必须选择目标" : "选择目标进行黑夜行动（狼人击杀目标；非狼人误点会自杀！）";
     renderNightTargets(players);
@@ -336,12 +375,18 @@ function showNightResult() {
 
 // ====== Guess ======
 WW("ww-btn-guess").onclick = async () => {
-  const gw = WW("ww-guess-wolf").value.trim(), gc = WW("ww-guess-civilian").value.trim();
-  if (!gw||!gc) { WW("ww-guess-msg").textContent="请填写两个词"; WW("ww-guess-msg").className="ww-msg err"; return; }
+  const noWolf = S.roomData?.room?.wolf_count === 0;
+  const gw = noWolf ? "" : WW("ww-guess-wolf").value.trim();
+  const gc = WW("ww-guess-civilian").value.trim();
+  if (noWolf ? !gc : (!gw || !gc)) { WW("ww-guess-msg").textContent = noWolf ? "请填写猜测的平民词" : "请填写两个词"; WW("ww-guess-msg").className="ww-msg err"; return; }
   try {
     const r = await fetch("/api/werewolf/rooms/"+S.roomCode+"/guess", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.myName,guess_wolf:gw,guess_civilian:gc})});
     const d = await r.json(); if (!r.ok) throw new Error(d.message);
-    toast(d.correct?"🎉 猜对了！白板获胜！":"❌ 猜错了！白板死亡！", d.correct?"success":"err");
+    const msg = d.correct ? "🎉 猜对了！白板获胜！"
+      : d.winner === "wolf" ? "❌ 猜错了！白板出局，狼人阵营获胜！"
+      : d.winner === "civilian" ? "❌ 猜错了！白板出局，平民阵营获胜！"
+      : "❌ 猜错了！白板出局，游戏继续！";
+    toast(msg, d.correct?"success":"err");
     WW("ww-guess-area").style.display="none"; await refresh();
   } catch(e) { WW("ww-guess-msg").textContent=e.message; WW("ww-guess-msg").className="ww-msg err"; }
 };
@@ -352,16 +397,16 @@ WW("ww-btn-start").onclick = async () => {
   try {
     const r = await fetch("/api/werewolf/rooms/"+S.roomCode+"/start", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.myName})});
     const d = await r.json(); if (!r.ok) throw new Error(d.message);
-    toast("游戏开始！等待设词...","info"); await refresh();
+    toast(d.need_words ? "游戏开始！等待天使设词..." : "词库已随机抽词，游戏开始！", "info"); await refresh();
   } catch(e) { WW("ww-start-msg").textContent=e.message; WW("ww-start-msg").className="ww-msg err"; WW("ww-btn-start").disabled=false; }
 };
 
 WW("ww-btn-submit-words").onclick = async () => {
-  const ww = WW("ww-word-wolf").value.trim(), cw = WW("ww-word-civilian").value.trim(), ch = WW("ww-word-civilian-hint").value.trim(), bh = WW("ww-word-blank").value.trim();
-  if (!ww||!cw||!ch||!bh) { WW("ww-word-msg").textContent="请填写所有四个词"; WW("ww-word-msg").className="ww-msg err"; return; }
+  const ww = WW("ww-word-wolf").value.trim(), cw = WW("ww-word-civilian").value.trim(), bh = WW("ww-word-blank").value.trim();
+  if (!ww||!cw||!bh) { WW("ww-word-msg").textContent="请填写狼人词、平民词和白板提示词"; WW("ww-word-msg").className="ww-msg err"; return; }
   WW("ww-word-msg").textContent="提交中..."; WW("ww-word-msg").className="ww-msg"; WW("ww-btn-submit-words").disabled=true;
   try {
-    const r = await fetch("/api/werewolf/rooms/"+S.roomCode+"/set-words", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.myName,wolf_word:ww,civilian_word:cw,civilian_hint:ch,blank_hint:bh})});
+    const r = await fetch("/api/werewolf/rooms/"+S.roomCode+"/set-words", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.myName,wolf_word:ww,civilian_word:cw,blank_hint:bh})});
     const d = await r.json(); if (!r.ok) throw new Error(d.message);
     S.wordsSubmitted = true; WW("ww-word-modal").style.display="none";
     toast("词语已设置，身份已分配！","success"); await refresh();
@@ -387,7 +432,8 @@ async function adjustDiscussion(delta) {
     await refresh();
   } catch(e) { toast(e.message,"err"); }
 }
-WW("ww-btn-add-time").onclick = () => adjustDiscussion(30);
+const addTimeBtn = WW("ww-btn-add-time");
+if (addTimeBtn) addTimeBtn.onclick = () => adjustDiscussion(30);
 WW("ww-btn-sub-time").onclick = () => adjustDiscussion(-30);
 
 // ====== Result ======
@@ -412,8 +458,10 @@ function renderResult(room, me) {
 
 // ====== Keyboard ======
 WW("ww-join-code").onkeydown = (e) => { if(e.key==="Enter") WW("ww-btn-join-room").click(); };
-["ww-word-wolf","ww-word-civilian","ww-word-civilian-hint","ww-word-blank"].forEach((id,i) => {
-  WW(id).onkeydown = (e) => { if(e.key==="Enter"){e.preventDefault(); if(i<3){const next=["ww-word-civilian","ww-word-civilian-hint","ww-word-blank","ww-btn-submit-words"][i];WW(next).focus();}else{WW("ww-btn-submit-words").click();}} };
+["ww-word-wolf","ww-word-civilian","ww-word-blank"].forEach((id,i) => {
+  const el = WW(id);
+  if (!el) return;
+  el.onkeydown = (e) => { if(e.key==="Enter"){e.preventDefault(); if(i<2){const next=["ww-word-civilian","ww-word-blank","ww-btn-submit-words"][i];WW(next).focus();}else{WW("ww-btn-submit-words").click();}} };
 });
 
 // ====== Init ======

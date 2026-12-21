@@ -36,8 +36,8 @@
         <h3>身份配置</h3>
         <div class="ww-role-row"><span class="ww-role-label">🐺 狼人</span><button class="ww-count-btn" data-target="wolf" data-dir="-1">−</button><span class="ww-count" id="ww-wolf-count">1</span><button class="ww-count-btn" data-target="wolf" data-dir="1">+</button><span class="ww-role-hint">可选，可为0</span></div>
         <div class="ww-role-row"><span class="ww-role-label">👤 平民</span><button class="ww-count-btn" data-target="civilian" data-dir="-1">−</button><span class="ww-count" id="ww-civilian-count">2</span><button class="ww-count-btn" data-target="civilian" data-dir="1">+</button><span class="ww-role-hint">必选 ≥1</span></div>
-        <div class="ww-role-row"><span class="ww-role-label">👼 天使</span><button class="ww-count-btn" data-target="angel" data-dir="-1">−</button><span class="ww-count" id="ww-angel-count">1</span><button class="ww-count-btn" data-target="angel" data-dir="1">+</button><span class="ww-role-hint">可选，可为0</span></div>
-        <div class="ww-role-row"><span class="ww-role-label">📋 白板</span><button class="ww-count-btn" data-target="blank" data-dir="-1">−</button><span class="ww-count" id="ww-blank-count">1</span><button class="ww-count-btn" data-target="blank" data-dir="1">+</button><span class="ww-role-hint">必选 ≥1</span></div>
+        <div class="ww-role-row"><span class="ww-role-label">👼 天使</span><button class="ww-count-btn" data-target="angel" data-dir="-1">−</button><span class="ww-count" id="ww-angel-count">1</span><button class="ww-count-btn" id="ww-angel-inc" data-target="angel" data-dir="1">+</button><span class="ww-role-hint">可选，0或1（无狼时锁定0）</span></div>
+        <div class="ww-role-row"><span class="ww-role-label">📋 白板</span><button class="ww-count-btn" data-target="blank" data-dir="-1" disabled>−</button><span class="ww-count" id="ww-blank-count">1</span><button class="ww-count-btn" data-target="blank" data-dir="1" disabled>+</button><span class="ww-role-hint">固定 1 人</span></div>
         <p class="ww-total-hint">总人数：<strong id="ww-total-count">5</strong></p>
         <div class="ww-preset-btns">
           <span class="ww-preset-label">推荐：</span>
@@ -82,10 +82,9 @@
     <div id="ww-word-modal" class="ww-modal-overlay" style="display:none">
       <div class="ww-modal-box">
         <h3 id="ww-word-modal-title">📝 设置词语</h3>
-        <p class="ww-modal-desc">输入四个词：狼人词、平民词、平民提示词、白板提示词</p>
+        <p class="ww-modal-desc">输入三个词：狼人词、平民词、白板提示词</p>
         <label>🐺 狼人词 <input id="ww-word-wolf" type="text" placeholder="狼人看到的词" maxlength="20"/></label>
         <label>👤 平民词 <input id="ww-word-civilian" type="text" placeholder="平民看到的词" maxlength="20"/></label>
-        <label>💬 平民提示词 <input id="ww-word-civilian-hint" type="text" placeholder="白板看到的平民词提示" maxlength="20"/></label>
         <label>📋 白板提示 <input id="ww-word-blank" type="text" placeholder="白板看到的提示词" maxlength="20"/></label>
         <p class="ww-word-hint">💡 两个词应有衍生关系（近义词/同类词），白板提示用于伪装</p>
         <button id="ww-btn-submit-words" class="ww-btn-full">提交并开始游戏</button>
@@ -158,16 +157,15 @@
 
       <div class="ww-card" id="ww-guess-area" style="display:none">
         <h2>📋 猜词（白板专属）</h2>
-        <p class="ww-guess-hint">猜对狼人词和平民词即可获胜！（猜错则死亡）</p>
-        <label>🐺 狼人词 <input id="ww-guess-wolf" type="text" placeholder="猜测狼人词" maxlength="20"/></label>
-        <label>👤 平民词 <input id="ww-guess-civilian" type="text" placeholder="猜测平民词" maxlength="20"/></label>
+        <p class="ww-guess-hint" id="ww-guess-hint">猜对狼人词和平民词即可获胜（不区分顺序，忽略空格与繁简）！</p>
+        <label id="ww-guess-wolf-wrap">🐺 词语 1（狼人词/平民词） <input id="ww-guess-wolf" type="text" placeholder="猜测其中一个词" maxlength="20"/></label>
+        <label id="ww-guess-civilian-wrap">👤 词语 2（平民词/狼人词） <input id="ww-guess-civilian" type="text" placeholder="猜测另一个词" maxlength="20"/></label>
         <button id="ww-btn-guess" class="ww-btn-full">提交猜测</button>
         <div id="ww-guess-msg" class="ww-msg"></div>
       </div>
 
       <div class="ww-card" id="ww-discussion-actions" style="display:none">
         <div id="ww-host-actions" style="display:none">
-          <button id="ww-btn-add-time" class="ww-secondary">⏱ +30秒</button>
           <button id="ww-btn-sub-time" class="ww-secondary">⏱ -30秒</button>
           <button id="ww-btn-end-discussion" class="ww-secondary">⏩ 提前结束讨论（房主）</button>
         </div>

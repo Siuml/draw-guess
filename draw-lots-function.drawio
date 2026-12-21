@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="draw.io" modified="2026-08-04T00:00:00.000Z" agent="Codex" version="21.0.0" type="device">
+  <diagram id="draw-lots-functions" name="抽签工具功能导图">
+    <mxGraphModel dx="1422" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0b1120;strokeColor=none;" parent="1">
+          <mxGeometry x="-50" y="-50" width="1200" height="950" as="geometry"/>
+        </mxCell>
+<mxCell id="root" value="🎲 抽签工具&amp;lt;br/&amp;gt;功能全景" style="fillColor=#1a1a2e;strokeColor=#e94560;fontColor=#ffffff;fontSize=16;fontStyle=1;rounded=1;arcSize=50;" vertex="1" parent="1">
+<mxGeometry x="50" y="300" width="160" height="80" as="geometry"/>
+</mxCell>
+<mxCell id="room" value="🏠 房间系统" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="60" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="material" value="📋 素材管理" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="153" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="draw" value="🎯 抽签玩法" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="246" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="sync" value="👥 多人联机" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="339" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="history" value="📜 历史记录" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="432" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="auth" value="🔐 用户系统" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="525" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="platform" value="📱 多端支持" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="618" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="deploy" value="🚀 部署方式" style="fillColor=#16213e;strokeColor=#0f3460;fontColor=#e2e8f0;fontSize=14;fontStyle=1;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="280" y="711" width="150" height="50" as="geometry"/>
+</mxCell>
+<mxCell id="r1" value="创建房间" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="10" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="r2" value="加入房间" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="55" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="r3" value="角色与权限" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="100" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="r11" value="房主一键创建" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="0" width="120" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="r12" value="自动生成6位房间号" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="26" width="145" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="r21" value="输入房间号加入" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="52" width="130" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="r22" value="设置个人昵称" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="78" width="115" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="r31" value="房主：抽签 / 重置 / 管理" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="97" width="175" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="r32" value="成员：查看结果 / 参与" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="123" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m1" value="导入素材" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="108" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="m2" value="素材管理" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="153" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="m3" value="素材重置" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="198" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="m11" value="上传Excel文件" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="98" width="125" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m12" value="自动解析第N列内容" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="124" width="145" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m21" value="查看全部素材列表" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="150" width="135" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m22" value="已用 / 未用 状态标记" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="176" width="155" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m31" value="一键重置所有素材" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="195" width="135" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="m32" value="恢复后可重新抽签" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="221" width="145" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr1" value="抽签规则" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="206" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dr2" value="抽签流程" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="251" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dr3" value="结果呈现" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="296" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dr11" value="随机选1人当「白板」" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="196" width="155" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr12" value="其余所有人抽到同一内容" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="222" width="170" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr13" value="已抽素材不再重复使用" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="248" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr21" value="房主点击「开始抽签」" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="248" width="155" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr22" value="系统随机分配白板+内容" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="274" width="170" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr31" value="白板者显示「白板/免抽」" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="296" width="175" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dr32" value="其他人显示抽到的内容" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="322" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s1" value="实时同步" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="304" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="s2" value="联机方式" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="349" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="s3" value="群组玩法" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="394" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="s11" value="房间状态实时推送" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="294" width="140" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s12" value="新成员加入即时可见" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="320" width="150" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s21" value="Android端Firebase同步" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="346" width="170" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s22" value="Web端Ngrok公网链接" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="372" width="160" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s31" value="多台手机同时进入房间" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="394" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="s32" value="全员同步看到抽签结果" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="420" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="h1" value="轮次记录" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="402" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="h2" value="记录内容" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="447" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="h11" value="每轮自动存档" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="392" width="120" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="h12" value="按时间倒序排列" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="418" width="130" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="h21" value="第N轮编号" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="444" width="105" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="h22" value="本回合抽到的素材内容" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="470" width="160" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="h23" value="谁是「白板」免抽者" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="496" width="160" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="au1" value="注册" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="500" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="au2" value="登录" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="545" width="130" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="au11" value="填写用户名 + 邮箱 + 密码" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="490" width="180" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="au12" value="两次密码确认一致" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="516" width="140" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="au21" value="用户名或邮箱登录" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="542" width="140" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="au22" value="密码验证 + bcrypt加密" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="700" y="568" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="p1" value="Android App" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="600" width="145" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="p2" value="Web 网页版" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="645" width="145" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="p11" value="原生Kotlin开发" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="590" width="125" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="p12" value="支持Android 5.0+" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="616" width="140" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="p21" value="浏览器直接打开使用" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="642" width="145" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="p22" value="Windows / Mac 通用" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="668" width="155" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp1" value="本地启动" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="700" width="145" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dp2" value="云端部署" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="745" width="145" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dp3" value="公网分享" style="fillColor=#0f3460;strokeColor=#533483;fontColor=#cbd5e1;fontSize=12;rounded=1;" vertex="1" parent="1">
+<mxGeometry x="500" y="790" width="145" height="38" as="geometry"/>
+</mxCell>
+<mxCell id="dp11" value="双击 .bat 一键启动" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="690" width="145" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp12" value="自动启动后端+Ngrok" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="716" width="160" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp21" value="Docker Compose 容器化" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="742" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp22" value="Railway 云平台托管" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="768" width="150" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp31" value="Ngrok 生成公网链接" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="787" width="150" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="dp32" value="链接发给朋友即可联机" style="fillColor=none;strokeColor=none;fontColor=#94a3b8;fontSize=11;" vertex="1" parent="1">
+<mxGeometry x="710" y="813" width="165" height="28" as="geometry"/>
+</mxCell>
+<mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="room">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="material">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="draw">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="sync">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="history">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="auth">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="platform">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="root" target="deploy">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="room" target="r1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="room" target="r2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="room" target="r3">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r1" target="r11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r1" target="r12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r2" target="r21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r2" target="r22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r3" target="r31">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="r3" target="r32">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="material" target="m1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="material" target="m2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="material" target="m3">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m1" target="m11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m1" target="m12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m2" target="m21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m2" target="m22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m3" target="m31">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="m3" target="m32">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="draw" target="dr1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="draw" target="dr2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="draw" target="dr3">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge30" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr1" target="dr11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr1" target="dr12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr1" target="dr13">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr2" target="dr21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr2" target="dr22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr3" target="dr31">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dr3" target="dr32">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="sync" target="s1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="sync" target="s2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="sync" target="s3">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s1" target="s11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge41" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s1" target="s12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s2" target="s21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s2" target="s22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s3" target="s31">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="s3" target="s32">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="history" target="h1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="history" target="h2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="h1" target="h11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="h1" target="h12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="h2" target="h21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="h2" target="h22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="h2" target="h23">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="auth" target="au1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="auth" target="au2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge55" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="au1" target="au11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="au1" target="au12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="au2" target="au21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="au2" target="au22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="platform" target="p1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge60" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="platform" target="p2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge61" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="p1" target="p11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="p1" target="p12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="p2" target="p21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="p2" target="p22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge65" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="deploy" target="dp1">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge66" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="deploy" target="dp2">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge67" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="deploy" target="dp3">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp1" target="dp11">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge69" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp1" target="dp12">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp2" target="dp21">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge71" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp2" target="dp22">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp3" target="dp31">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+<mxCell id="edge73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="dp3" target="dp32">
+<mxGeometry relative="1" as="geometry"/>
+</mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

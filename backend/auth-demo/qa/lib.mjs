@@ -43,14 +43,14 @@ export const advance = async (code) => { expireNow(code); return rawAdvance(code
 export const meOf = (code, name) => GET(`/api/werewolf/rooms/${code}/me?name=${encodeURIComponent(name)}`);
 export const pubOf = (code) => GET(`/api/werewolf/rooms/${code}`);
 
-export const DEFAULT_WORDS = { wolf_word: "苹果", civilian_word: "香蕉", civilian_hint: "黄色水果", blank_hint: "水果" };
+export const DEFAULT_WORDS = { wolf_word: "苹果", civilian_word: "香蕉", blank_hint: "水果" };
 
 export async function createRoom(cfg, host, roomName = "QA") {
   const r = await POST("/api/werewolf/rooms", { host_name: host, wolf_count: cfg.wolf, civilian_count: cfg.civ, angel_count: cfg.angel, blank_count: cfg.blank, room_name: roomName });
   return r;
 }
 
-/** create -> join all -> start -> set words. Returns handle. */
+/** create -> join all -> start -> set words (only when angel_count > 0). Returns handle. */
 export async function openGame(cfg, names, words = DEFAULT_WORDS) {
   const host = names[0];
   const cr = await createRoom(cfg, host);
@@ -61,8 +61,11 @@ export async function openGame(cfg, names, words = DEFAULT_WORDS) {
   const ps = playersOf(code);
   const roles = Object.fromEntries(ps.map(p => [p.name, p.role]));
   const byRole = (r) => ps.filter(p => p.role === r).map(p => p.name);
-  const setter = cfg.angel > 0 ? (byRole("angel")[0] || host) : host;
-  const sw = await POST(`/api/werewolf/rooms/${code}/set-words`, { name: setter, ...words });
+  let sw = null;
+  if (cfg.angel > 0) {
+    const setter = byRole("angel")[0] || host;
+    sw = await POST(`/api/werewolf/rooms/${code}/set-words`, { name: setter, ...words });
+  }
   return { code, host, names, roles, byRole, setWordsRes: sw, startedRes: started, cfg, words };
 }
 

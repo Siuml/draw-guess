@@ -8,6 +8,9 @@ import { v4 as uuidv4 } from "uuid";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
+import { setupWerewolfRoutes } from "./werewolf-routes.js";
+import { setupAnimeRoutes } from "./anime-routes.js";
+
 
 dotenv.config();
 
@@ -21,7 +24,7 @@ const __dirname = path.dirname(__filename);
 
 // ====== SQLite ======
 const DB_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
-const DB_PATH = path.join(DB_DIR, "data.db");
+const DB_PATH = path.join(DB_DIR, "game_data.db");
 let db;
 
 async function getDb() {
@@ -66,10 +69,14 @@ function dbRun(sql, params = []) {
 }
 
 function initTables() {
-  db.run("CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, name TEXT DEFAULT '', host_name TEXT NOT NULL, column_index INTEGER DEFAULT 0, column_name TEXT DEFAULT '', created_at TEXT DEFAULT (datetime('now')))");
+  db.run("CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, name TEXT DEFAULT '', host_name TEXT NOT NULL, column_index INTEGER DEFAULT 0, column_name TEXT DEFAULT '', admin_password TEXT DEFAULT '', reset_round_num INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')))");
   db.run("CREATE TABLE IF NOT EXISTS materials (id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT REFERENCES rooms(id), text TEXT NOT NULL, used INTEGER DEFAULT 0, created_at TEXT DEFAULT (datetime('now')))");
   db.run("CREATE TABLE IF NOT EXISTS members (id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT REFERENCES rooms(id), name TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')))");
   db.run("CREATE TABLE IF NOT EXISTS rounds (id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT REFERENCES rooms(id), material_text TEXT NOT NULL, blank_member TEXT NOT NULL, results_json TEXT NOT NULL, round_num INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')))");
+
+  const roomCols = dbAll("PRAGMA table_info(rooms)").map(c => c.name);
+  if (!roomCols.includes("reset_round_num")) db.run("ALTER TABLE rooms ADD COLUMN reset_round_num INTEGER DEFAULT 0");
+
   saveDb();
 }
 
@@ -100,7 +107,7 @@ function generateCode() {
 // ====== Room APIs ======
 app.post("/api/rooms", async (req, res) => {
   try {
-    const { host_name, materials: materialList, column_index, column_name, room_name } = req.body || {};
+    const { host_name, materials: materialList, column_index, column_name, room_name, admin_password } = req.body || {};
     if (!host_name || !host_name.trim()) return res.status(400).json({ ok: false, message: "请输入你的昵称" });
     if (!Array.isArray(materialList) || materialList.length === 0) return res.status(400).json({ ok: false, message: "请上传包含素材的 Excel 文件" });
 
@@ -112,8 +119,8 @@ app.post("/api/rooms", async (req, res) => {
     }
 
     const host = host_name.trim();
-    dbRun("INSERT INTO rooms (id, code, name, host_name, column_index, column_name) VALUES (?, ?, ?, ?, ?, ?)",
-      [roomId, code, (room_name || "").trim(), host, column_index || 0, column_name || ""]);
+    dbRun("INSERT INTO rooms (id, code, name, host_name, column_index, column_name, admin_password) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [roomId, code, (room_name || "").trim(), host, column_index || 0, column_name || "", (admin_password || "").trim()]);
 
     for (const text of materialList) {
       const t = String(text || "").trim();
@@ -130,8 +137,7 @@ app.post("/api/rooms", async (req, res) => {
     res.json({
       ok: true,
       room,
-      member_count: memberCount[0]?.cnt || 0,
-      material_count: materialCount[0]?.cnt || 0
+      member_count: memberCount[0].cnt, material_count: materialList.length
     });
   } catch (e) {
     console.error(e);
@@ -149,14 +155,32 @@ app.get("/api/rooms/:code", async (req, res) => {
     const materials = dbAll("SELECT id, text, used FROM materials WHERE room_id = ? ORDER BY id", [room.id]);
     const rounds = dbAll("SELECT round_num, material_text, blank_member, results_json, created_at FROM rounds WHERE room_id = ? ORDER BY round_num DESC", [room.id]);
 
+    const { admin_password, ...safeRoom } = room;
+    safeRoom.has_admin_password = !!(admin_password && admin_password !== "");
+
+    const viewerName = String(req.query.name || "").trim();
+    const suppliedAdmin = String(req.query.admin_password || req.get("x-admin-password") || "");
+    const isAdmin = !!(admin_password && admin_password !== "" && suppliedAdmin === admin_password);
+
+    const safeRounds = rounds.map(r => {
+      const results = JSON.parse(r.results_json);
+      if (isAdmin) return { ...r, results };
+      const myResult = results.find(x => x.name === viewerName);
+      return {
+        round_num: r.round_num,
+        created_at: r.created_at,
+        results: myResult ? [myResult] : []
+      };
+    });
+
     res.json({
       ok: true,
-      room,
+      room: safeRoom,
       members: members.map(r => r.name),
       materials,
       total_materials: materials.length,
       available_materials: materials.filter(r => !r.used).length,
-      rounds: rounds.map(r => ({ ...r, results: JSON.parse(r.results_json) }))
+      rounds: safeRounds
     });
   } catch (e) {
     console.error(e);
@@ -180,7 +204,8 @@ app.post("/api/rooms/:code/join", async (req, res) => {
     dbRun("INSERT INTO members (room_id, name) VALUES (?, ?)", [room.id, memberName]);
     saveDb();
 
-    res.json({ ok: true, room, member_name: memberName });
+    const { admin_password: _pw, ...safeRoomJoin } = room;
+    res.json({ ok: true, room: safeRoomJoin, member_name: memberName });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, message: "服务器错误" });
@@ -192,6 +217,9 @@ app.post("/api/rooms/:code/draw", async (req, res) => {
     const db = await getDb();
     const room = dbGet("SELECT * FROM rooms WHERE code = ?", [req.params.code]);
     if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
+
+    const { name } = req.body || {};
+    if (!name || name.trim() !== room.host_name) return res.status(403).json({ ok: false, message: "仅房主可操作" });
 
     const availMaterials = dbAll("SELECT id, text FROM materials WHERE room_id = ? AND used = 0", [room.id]);
     if (!availMaterials.length) return res.status(400).json({ ok: false, message: "素材已用完，请重置后再抽" });
@@ -232,10 +260,43 @@ app.post("/api/rooms/:code/reset", async (req, res) => {
     const room = dbGet("SELECT * FROM rooms WHERE code = ?", [req.params.code]);
     if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
 
+    const { name } = req.body || {};
+    if (!name || name.trim() !== room.host_name) return res.status(403).json({ ok: false, message: "仅房主可操作" });
+
+    const cnt = dbAll("SELECT COUNT(*) as cnt FROM rounds WHERE room_id = ?", [room.id]);
     dbRun("UPDATE materials SET used = 0 WHERE room_id = ?", [room.id]);
+    dbRun("UPDATE rooms SET reset_round_num = ? WHERE id = ?", [cnt[0]?.cnt || 0, room.id]);
     saveDb();
 
     res.json({ ok: true, message: "素材已重置" });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, message: "服务器错误" });
+  }
+});
+
+// ====== Leave Room ======
+app.post("/api/rooms/:code/leave", async (req, res) => {
+  try {
+    const { name } = req.body || {};
+    if (!name || !name.trim()) return res.status(400).json({ ok: false, message: "请输入你的昵称" });
+    const db = await getDb();
+    const room = dbGet("SELECT * FROM rooms WHERE code = ?", [req.params.code]);
+    if (!room) return res.status(404).json({ ok: false, message: "房间不存在" });
+    const memberName = name.trim();
+    const member = dbGet("SELECT id, name FROM members WHERE room_id = ? AND name = ?", [room.id, memberName]);
+    if (!member) return res.status(404).json({ ok: false, message: "你不在这个房间" });
+    dbRun("DELETE FROM members WHERE id = ?", [member.id]);
+    const remaining = dbAll("SELECT name FROM members WHERE room_id = ? ORDER BY id", [room.id]);
+    if (remaining.length === 0) {
+      dbRun("DELETE FROM rooms WHERE id = ?", [room.id]);
+      dbRun("DELETE FROM materials WHERE room_id = ?", [room.id]);
+      dbRun("DELETE FROM rounds WHERE room_id = ?", [room.id]);
+    } else if (memberName === room.host_name) {
+      dbRun("UPDATE rooms SET host_name = ? WHERE id = ?", [remaining[0].name, room.id]);
+    }
+    saveDb();
+    res.json({ ok: true });
   } catch (e) {
     console.error(e);
     res.status(500).json({ ok: false, message: "服务器错误" });
@@ -293,7 +354,29 @@ app.post("/api/login", async (req, res) => {
   }
 });
 
+
+// ====== Admin Login ======
+app.post("/api/rooms/:code/admin-login", async (req, res) => {
+  try {
+    const db = await getDb();
+    const room = dbGet("SELECT admin_password FROM rooms WHERE code = ?", [req.params.code]);
+    if (!room) return res.status(404).json({ ok: false, message: "Room not found" });
+    const { password } = req.body || {};
+    if (room.admin_password && room.admin_password !== "" && room.admin_password === password) {
+      return res.json({ ok: true, is_admin: true });
+    }
+    return res.status(403).json({ ok: false, is_admin: false, message: "Wrong admin password" });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ ok: false, message: "Server error" });
+  }
+});
+
 // ====== Static ======
+
+setupAnimeRoutes(app);
+setupWerewolfRoutes(app, { getDb, saveDb, dbAll, dbGet, dbRun, generateCode });
+
 const webDir = path.join(__dirname, "..", "..", "web");
 app.use("/", express.static(webDir));
 app.use("/auth", express.static(path.join(__dirname, "static")));
@@ -301,3 +384,7 @@ app.use("/auth", express.static(path.join(__dirname, "static")));
 app.listen(PORT, () => {
   console.log("DrawLots Cloud running at http://localhost:" + PORT);
 });
+
+
+
+

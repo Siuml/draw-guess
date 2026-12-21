@@ -1,0 +1,18 @@
+fix(DEF-04): 投票第2轮启用独立票池, 修复平票重投与弃票失效
+
+影响范围:
+  backend/auth-demo/werewolf-routes.js  resolveVoting (改动前 494-522 行)
+  仅新增 2 行, 无删除, 无其他文件改动
+
+改动内容 (T-02 裁决 = 方案 2A):
+  在 voting -> voting2 的两个入口 (无人投票 / 平票) 各插入一行
+  DELETE FROM ww_votes WHERE room_id=? AND round_num=?
+  使第2轮从空票池开始, 未在第2轮投票者计为弃票
+  未新增 vote_round 字段, 无 schema 变更, 无数据迁移
+
+已知代价 (T-08 已裁决接受):
+  第1轮投票记录被清空留档; ww_votes 当前无任何接口/UI 读取, 不影响已实现功能
+
+验证方式:
+  node backend/auth-demo/qa/run_b.mjs   (B8/B9/B10)
+  node backend/auth-demo/qa/run_regression.mjs  (REG-04)

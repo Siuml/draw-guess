@@ -12,6 +12,7 @@
     <header class="app-header">
       <h1>🎲 抽签工具</h1>
       <p>上传 Excel，创建房间，群组联机抽签</p>
+      <nav class="app-nav"><a href="werewolf.html">🐺 进入狼人杀</a></nav>
     </header>
 
     <!-- 首页 -->
@@ -55,6 +56,9 @@
           </div>
         </div>
 
+        <label>管理员密码（可选，留空则无管理员）
+          <input id="create-admin-password" type="password" placeholder="设置管理员密码" maxlength="20" />
+        </label>
         <button id="btn-create-room" class="btn-full" disabled>创建房间</button>
         <div id="create-msg" class="msg"></div>
       </div>
@@ -84,6 +88,8 @@
           <div>
             <h2 id="room-title">房间</h2>
             <span class="room-code">房间号：<strong id="room-code-display"></strong></span>
+            <button id="btn-admin-login" class="secondary small" style="display:none;">🔑 管理员登录</button>
+            <span id="admin-badge" class="tag admin-tag" style="display:none;">👑 管理员</span>
           </div>
           <button id="btn-leave" class="secondary">离开房间</button>
         </div>
@@ -138,6 +144,20 @@
       </div>
     </section>
 
+    <!-- 管理员登录弹窗 -->
+    <div id="admin-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-box">
+        <h3>🔑 管理员登录</h3>
+        <p class="modal-desc">输入管理员密码以查看所有人的结果</p>
+        <input id="admin-password-input" type="password" placeholder="管理员密码" maxlength="20" />
+        <div class="modal-buttons">
+          <button id="btn-admin-confirm" class="btn-full">确认</button>
+          <button id="btn-admin-cancel" class="secondary">取消</button>
+        </div>
+        <div id="admin-msg" class="msg"></div>
+      </div>
+    </div>
+
     <footer class="app-footer">
       <p>云端联机版 · 创建房间邀请朋友一起抽签</p>
     </footer>
@@ -146,3 +166,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+

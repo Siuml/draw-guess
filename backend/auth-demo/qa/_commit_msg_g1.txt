@@ -1,0 +1,19 @@
+fix(DEF-01,02,06): 猜词入口增加存活校验与阶段白名单
+
+影响范围:
+  backend/auth-demo/werewolf-routes.js  guess 端点 (改动前 410-413 行)
+  仅新增 3 行, 无删除, 无其他文件改动
+
+改动内容:
+  1. DEF-01 补 player.alive 校验 -> 已死亡白板不可猜词并夺冠
+  2. DEF-02 新增 GUESS_PHASES 阶段白名单
+     = ["discussion","voting","voting2","endgame","blank_guess"]
+     依据 规则§7.1 四个触发条件: 终局系统通知 / 3人存活 / 被投票出局 / 讨论投票阶段主动猜词
+     显式排除 waiting, setup, night, finished
+  3. DEF-06 白名单不含 finished -> 猜词一次性 (两条分支均置 phase='finished'),
+     故无需新增 guess_used 字段
+
+验证方式:
+  node backend/auth-demo/qa/run_b.mjs   (B25/B26/B27/B28)
+  node backend/auth-demo/qa/run_e.mjs   (E5)
+  node backend/auth-demo/qa/run_regression.mjs  (REG-01/REG-02)

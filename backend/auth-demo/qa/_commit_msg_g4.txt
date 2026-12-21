@@ -1,0 +1,17 @@
+fix(DEF-07,08): 白板死亡对外显示身份 + 死者可见全场身份
+
+影响范围:
+  backend/auth-demo/werewolf-routes.js  rooms 公开视图 1 行 / me 死亡播报 1 行 / me all_roles 条件 1 行
+  仅 3 处替换, 行数不变, 无其他文件改动 (T-05 授权纳入为组4)
+
+改动内容 (依据 规则§6 死亡与信息暴露):
+  1. DEF-07 :71 行公开视图 角色可见条件 wolf -> (wolf | blank)
+  2. DEF-07 :114 行 dead_players 同上
+  3. DEF-08 :124 行 all_roles 公开条件 finished -> (finished | 玩家已死亡)
+
+范围说明:
+  本轮仅改服务端; 前端 renderResult 仅在 phase='finished' 时渲染 all_roles,
+  故 DEF-08 的"死者在对局中查看全场身份"UI 呈现未实现, 已列入剩余项, 不顺手改
+
+验证方式:
+  node backend/auth-demo/qa/run_b.mjs   (B18/B19/B20)
