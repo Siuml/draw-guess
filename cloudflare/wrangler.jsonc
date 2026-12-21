@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "draw-guess",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-21",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../web",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "draw-guess-db",
+      "database_id": "6e1ebc2e-a8e1-4856-936d-a3b45345c7c6",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

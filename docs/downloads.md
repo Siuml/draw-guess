@@ -23,3 +23,10 @@
 ## Android 端（待核实）
 
 - Gradle 版本目录位于 `android/gradle/libs.versions.toml`；本次未逐项读取与统计体积。
+
+## Cloudflare Workers 依赖（`cloudflare/package.json`，2026-12-21 经 Barry 同意安装）
+
+| 内容 | 版本 | 来源 | 安装位置 | 大小 | 用途 |
+|---|---|---|---|---|---|
+| `hono` | `^4.12.0` | npm | `cloudflare/node_modules/` | 共 83 包（含传递依赖） | Workers 轻量化 Web 框架 |
+| `wrangler` | `^4.83.0`（实际解析 `4.176.0`） | npm | `cloudflare/node_modules/` | 同上 | Cloudflare Workers CLI 与本地仿真 |

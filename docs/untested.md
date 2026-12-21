@@ -10,3 +10,4 @@
 | U-07 | `POST /api/anime/sync`（Bangumi API v0 外网同步） | 未测试（Not Tested） | 已切为异步 `spawn` + `sync-bangumi.js`；2026-12-21 本机 5s 探测 `api.bgm.tv` 与 `api.bangumi.lol` 均超时（`AbortError`），未执行实际外网同步（本地 500 条数据完好） |
 | U-08 | Docker 构建与运行（`docker-compose.yml` + `backend/Dockerfile`） | 未测试（Not Tested） | `docker compose config` 校验通过（exit 0，仅 `version` 字段过时警告）；但本机 Docker Desktop daemon 未启动（`docker info` exit 1），未构建镜像或启动容器 |
 | U-09 | Android 端编译与真机联机测试 | 未测试（Not Tested） | 本机有 `java`（JDK 25），但缺少 `android/app/google-services.json` 且未检测到 `adb`，按 §12.2 未下载/安装任何组件 |
+| U-11 | Cloudflare Workers 线上部署与远端 D1 种子导入 | 待部署 / 未测试（Not Tested） | 远端 D1 `draw-guess-db`（`6e1ebc2e-a8e1-4856-936d-a3b45345c7c6`）已建库并完成 `0001_init.sql` 建表；本地 `wrangler deploy --dry-run`、纯单测与 `wrangler dev --local` 冒烟测试全部通过；因本机 `wrangler` 尚未登录（`npx wrangler login`），远端 500 条种子导入与线上 `wrangler deploy` 尚未执行 |

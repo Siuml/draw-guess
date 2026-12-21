@@ -2,6 +2,24 @@
 
 > 依据 `SYSTEM_GLOBAL.md` §14.1 建立。以下历史记录整理自 `g:\邹熙\darw` 的 Git 提交历史与 2026-12-21 工作区现状。
 
+## 2026-12-21（完成 Cloudflare Workers + D1 迁移代码与本地全链路验证）
+
+- **日期时间：** 2026-12-21 12:01
+- **关联任务编号：** Route B（Cloudflare 迁移）
+- **修改的文件列表：**
+  - 新增：`cloudflare/package.json`、`cloudflare/package-lock.json`、`cloudflare/wrangler.jsonc`、`cloudflare/migrations/0001_init.sql`、`cloudflare/seeds/anime_seed.sql`
+  - 新增：`cloudflare/src/index.js`、`cloudflare/src/lib/werewolf-rules.js`、`cloudflare/src/lib/password.js`、`cloudflare/src/routes/draw.js`、`cloudflare/src/routes/werewolf.js`、`cloudflare/src/routes/anime.js`
+  - 新增：`cloudflare/scripts/seed-anime.mjs`、`cloudflare/scripts/smoke-local.mjs`
+  - 修改：`docs/decisions.md`、`docs/downloads.md`、`docs/untested.md`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 确认的 Route B 计划新增独立 `cloudflare/` Workers 工程（保留原 `backend/auth-demo/` 不动），实现全部 28 个 HTTP 端点迁移到 Hono + D1：抽签 7 接口 + `/api/health` + Auth 2 接口（零依赖 Web Crypto PBKDF2）+ 狼人杀 14 接口（D1 原子条件更新 `last_consumed_phase_key` 实现跨实例幂等，完整对齐 `docs/code_artifact.md`）+ 动漫角色库 4 接口（500 条 JSON 种子离线导入 D1，`POST /api/anime/sync` 返回 501）。通过 Cloudflare MCP 在 `1162051697@qq.com` 账号下创建远端 D1 `draw-guess-db`（`6e1ebc2e-a8e1-4856-936d-a3b45345c7c6`，APAC）并执行 18 条建表 SQL。并在本地冒烟测试中修复了 D1 外键约束下 `/leave` 删房顺序（先删子表再删主表）。
+- **验证情况：**
+  - `npx wrangler deploy --dry-run`：**通过**（Total Upload 131.27 KiB / gzip 28.36 KiB，11 静态资源，`env.DB` + `env.ASSETS` 绑定正常）
+  - 本地 D1 迁移 + 500 条种子导入：`SELECT COUNT(*) FROM anime_characters` 返回 `500`
+  - 纯函数单测（`werewolf-rules.js` + `password.js`）：**ALL PURE UNIT TESTS PASSED**
+  - `wrangler dev --local` 冒烟测试（`scripts/smoke-local.mjs`）：**ALL LOCAL WORKER SMOKE TESTS PASSED**（覆盖健康检查、静态资源、动漫库查询/随机/501、抽签全生命周期、Auth 注册/登录/拒登、狼人杀核心流程）
+  - 远端种子导入与线上 `wrangler deploy`：**未测试（Not Tested）**（本机 `wrangler` 未登录，见 `docs/untested.md` U-11）
+- **对应 commit 编号：** 未提交（待 Barry 确认后提交/推送）
+
 ## 2026-12-21（Bangumi 默认优先镜像源 + 保留官方源回退）
 
 - **日期时间：** 2026-12-21 11:48
