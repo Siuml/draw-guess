@@ -41,7 +41,7 @@
 ### P1 核心功能 — 狼人杀模式（Werewolf）
 
 - [x] **P1-W01** 狼人杀规则文档替换为最终版 [docs/code_artifact.md](docs/code_artifact.md)，已按 Barry 指示删除原 `docs/狼人杀规则.md`（未提交）
-- [x] **P1-W01b** 对照最终版规则 [docs/code_artifact.md](docs/code_artifact.md) 完成代码修改与专项实测（`run_guards.mjs` 1/1 PASS、`run_rules_v2.mjs` 10/10 PASS；`qa/lib.mjs` 已适配 3 词与无天使自动抽词）
+- [x] **P1-W01b** 对照最终版规则 [docs/code_artifact.md](docs/code_artifact.md) 完成代码修改与专项实测（`run_guards.mjs` 1/1 PASS、`run_rules_v2.mjs` 10/10 PASS；`qa/lib.mjs` 已适配 3 词与无天使自动抽词） — `d9e374d`
 - [ ] **P1-W01c** （可选增强）如需要，补充「旁观者/上帝设词」角色模型，并将 `qa/run_regression.mjs` 等旧脚本对齐到最终版规则
 - [x] **P1-W02** 建立狼人杀修复前基线锚点 — `42f7d59`（2026-09-25）
 - [x] **P1-W03** 修复 DEF-01/02/06：猜词入口增加存活校验与阶段白名单 — `09ef2ae`（2026-09-25）

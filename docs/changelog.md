@@ -15,7 +15,7 @@
   - `node backend/auth-demo/qa/run_guards.mjs`：**通过（1/1 PASS, exit 0）**
   - `node backend/auth-demo/qa/run_rules_v2.mjs`：**通过（10/10 PASS, exit 0）**
   - `run_regression.mjs`、`smoke-real.mjs` 等其余旧脚本：**未测试（Not Tested）**（仍记录在 `docs/untested.md`）
-- **对应 commit 编号：** 待本条所在提交完成后回填
+- **对应 commit 编号：** `d9e374d`
 
 ## 2026-12-21（按 code_artifact.md 修改狼人杀前后端规则实现）
 
