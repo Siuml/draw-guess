@@ -11,7 +11,7 @@
   - 修改：`docs/changelog.md`
 - **修改内容与原因：** 按 Barry 指示归档旧的 `railway.json`（保留可恢复副本，脱离自动检测），并检查 Cloudflare 账号下是否有可绑定给中国大陆直连的自定义域名（当前账号下无已接入域名/Zone，待 Barry 添加域名后再绑定 Custom Domain）。
 - **验证情况：** `Test-Path archive/railway.json` 为 `True`；Cloudflare `GET /zones` 返回空数组 `[]`。
-- **对应 commit 编号：** 待推送前补记
+- **对应 commit 编号：** `1a9c01a`
 
 ## 2026-12-21（Cloudflare Workers 线上部署与全链路冒烟测试通过）
 
@@ -25,7 +25,7 @@
   - 读路径（PowerShell 系统代理）：`GET /api/health`（200 `d1_ok`）、`/`（200）、`/werewolf.html`（200）、`/api/anime/sync-status`（200 `total: 500`）、`/api/anime/library?keyword=Levi&count=3`（200 `total: 1`）、`/api/anime/random?count=3`（200）
   - 写路径：`POST /api/anime/sync`（501）；抽签建房/加房/抽签/管理员登录(200/403)/重置/离开删房全通过；Auth 注册/登录(200)/错密(401)全通过；狼人杀非法配置(400)/建房/加房/开局(内置词直进讨论)/`+30`拒绝(400)/`-30`允许(200)/白板知情/结束讨论/提前推进(409)全通过
   - 备注：Node `undici` 默认不走 Windows 系统代理导致直连超时，改用 PowerShell `Invoke-WebRequest` 验证通过；提示国内玩家直连 `*.workers.dev` 可能不稳定，后续可按需绑定自定义域名。
-- **对应 commit 编号：** 未提交
+- **对应 commit 编号：** `1a9c01a`
 
 ## 2026-12-21（完成 Cloudflare Workers + D1 迁移代码与本地全链路验证）
 
