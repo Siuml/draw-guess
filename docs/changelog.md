@@ -2,6 +2,65 @@
 
 > 依据 `SYSTEM_GLOBAL.md` §14.1 建立。以下历史记录整理自 `g:\邹熙\darw` 的 Git 提交历史与 2026-12-21 工作区现状。
 
+## 2026-12-21（Bangumi 默认优先镜像源 + 保留官方源回退）
+
+- **日期时间：** 2026-12-21 11:48
+- **关联任务编号：** 无（Barry 明确指示使用第三方镜像源并保留官方源）
+- **修改的文件列表：**
+  - 修改：`backend/auth-demo/sync-bangumi.js`、`.env.example`、`docs/changelog.md`
+- **修改内容与原因：** 将 `sync-bangumi.js` 改为默认按 `[https://api.bangumi.lol, https://api.bgm.tv]` 顺序尝试（失败自动切换到下一个源），同步更新 `.env.example` 默认值为 `https://api.bangumi.lol`。
+- **验证情况：** `node --check backend/auth-demo/sync-bangumi.js` 通过（exit 0）；实际外网同步未测试（Not Tested，见 `docs/untested.md` U-07）。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（切换动漫角色同步源为 Bangumi API v0 并改为异步同步）
+
+- **日期时间：** 2026-12-21 11:46
+- **关联任务编号：** 无（Barry 明确指示使用 Bangumi API）
+- **修改的文件列表：**
+  - 新增：`backend/auth-demo/sync-bangumi.js`
+  - 修改：`backend/auth-demo/anime-routes.js`、`.env.example`、`docs/changelog.md`、`docs/untested.md`
+- **修改内容与原因：**
+  1. 新增 `sync-bangumi.js`：接入 Bangumi API v0，支持 `BANGUMI_API_BASE`（默认 `https://api.bgm.tv`，可切为镜像如 `https://api.bangumi.lol`）和 `BANGUMI_USER_AGENT` 配置，拉取中文名与作品名，先写 `.tmp` 再原子替换避免损坏现有数据集。
+  2. 修改 `anime-routes.js`：`POST /api/anime/sync` 从 `execSync` 阻塞调用改为异步 `spawn` + 并发锁（409）+ 失败状态记录；`GET /api/anime/sync-status` 增加 `source` / `syncing` / `last_sync_at` / `last_error`；`library` 搜索补齐 `name_cn` / `name_jp` / `anime_jp`。
+  3. 更新 `.env.example` 增加 `BANGUMI_API_BASE` 与 `BANGUMI_USER_AGENT`。
+- **验证情况：**
+  - `node --check backend/auth-demo/sync-bangumi.js` & `anime-routes.js`：**通过（exit 0）**
+  - `GET /api/anime/sync-status` 新字段正常；`library?keyword=喜屋武` 命中 `Reki Kyan`（`total: 1`）。
+  - 本机连通性探测（5s 超时）：`https://api.bgm.tv` 与 `https://api.bangumi.lol` 均超时（`AbortError`）；**实际外网同步未测试（Not Tested）**，现有 500 条本地数据集保持完整未改动。
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（测试动漫角色接口 U-07）
+
+- **日期时间：** 2026-12-21 11:43
+- **关联任务编号：** 无（Barry 明确指示测试接口部分并评估可替换选择）
+- **修改的文件列表：**
+  - 修改：`docs/untested.md`、`docs/changelog.md`
+- **修改内容与原因：** 使用内存 `express` 实例实测 `anime-routes.js` 的 3 个本地只读端点及限流逻辑，记录 `POST /api/anime/sync` 的 `execSync` 阻塞风险与可替换数据源方案。未改动业务代码。
+- **验证情况：**
+  - `GET /api/anime/sync-status`：`200`（`loaded: true, total: 500, updated_at: 2026-08-05T14:28:44.227Z`）
+  - `GET /api/anime/library`（默认 / `keyword=naruto&count=5` / 无匹配 / `count=999` 截断 200）：全部 `200` 且符合预期
+  - `GET /api/anime/random`（默认 10 / `count=999` 截断 100）：全部 `200` 且符合预期
+  - 限流（`/api/anime/random` 30次/分）：超限后正确返回 `429`（命中 3 次）
+  - `POST /api/anime/sync`：**未测试（Not Tested）**（避免触发外网请求与覆盖 `anime_characters.json`）
+- **对应 commit 编号：** 未提交
+
+## 2026-12-21（统一测试非接口未测试项）
+
+- **日期时间：** 2026-12-21 11:40
+- **关联任务编号：** P3-03
+- **修改的文件列表：**
+  - 修改：`docs/untested.md`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 指示对除接口（`U-07`）外的未测试项统一执行测试/环境核查，并如实回写状态。
+- **验证情况：**
+  - `node backend/auth-demo/qa/smoke-real.mjs`：**通过（exit 0，1m33s，stderr 0 字节，完整真实服务链路通过；白板与天使均正确可见自身身份）**
+  - `run_f.mjs`：**1/1 PASS（exit 0）**
+  - `run_a.mjs`（22/25）、`run_b.mjs`（17/27）、`run_c/d/e.mjs`（exit 1）：失败项**全部为旧规则夹具冲突**（`blank_count=0`、「无狼+有天使」、白板不知身份、白板/天使常规黑夜杀人）
+  - 语法检查 `server.js` / `web/app.js` / `werewolf-test.mjs` / `werewolf-diag.mjs`：**全部通过（exit 0）**
+  - `docker compose config --quiet`：**通过（exit 0，仅 `version` 字段过时警告）**；但 Docker daemon 未启动（`docker info` exit 1），构建/运行标注 **未测试（Not Tested）**
+  - Android 端：本机有 JDK 25，但缺 `google-services.json` 与 `adb`，标注 **未测试（Not Tested）**
+  - `U-07` 动漫角色接口：按 Barry 指示跳过，标注 **未测试（Not Tested）**
+- **对应 commit 编号：** 未提交
+
 ## 2026-12-21（对齐 run_regression.mjs 与未完成事项）
 
 - **日期时间：** 2026-12-21 11:37

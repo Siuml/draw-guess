@@ -1,5 +1,6 @@
-﻿// AniList 本地数据集 API 模块
+﻿// Bangumi / AniList 本地数据集 API 模块
 import { readFileSync, existsSync } from "fs";
+import { spawn } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -7,6 +8,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ANIME_DATA_FILE = path.join(__dirname, "data", "anime_characters.json");
 let animeDataset = null;
+let isSyncing = false;
+let lastSyncError = null;
+let lastSyncAt = null;
 
 // Simple rate limiter
 const rateLimitStore = new Map();
@@ -61,9 +65,12 @@ export function setupAnimeRoutes(app) {
       let filtered = animeDataset.characters;
       if (keyword) {
         filtered = filtered.filter(c =>
-          c.name.toLowerCase().includes(keyword) ||
+          (c.name || "").toLowerCase().includes(keyword) ||
+          (c.name_cn || "").toLowerCase().includes(keyword) ||
+          (c.name_jp || "").toLowerCase().includes(keyword) ||
           (c.anime_en || "").toLowerCase().includes(keyword) ||
-          (c.anime || "").toLowerCase().includes(keyword)
+          (c.anime || "").toLowerCase().includes(keyword) ||
+          (c.anime_jp || "").toLowerCase().includes(keyword)
         );
       }
 
@@ -109,17 +116,37 @@ export function setupAnimeRoutes(app) {
   });
 
   app.post("/api/anime/sync", rateLimit(5, 3600000), async (req, res) => {
-    res.json({ ok: true, message: "Sync started, check status later" });
-
-    try {
-      const { execSync } = await import("child_process");
-      const scriptPath = path.join(__dirname, "sync-anilist.js");
-      execSync("node \"" + scriptPath + "\"", { stdio: "inherit" });
-      loadAnimeDataset();
-      console.log("[AnimeDS] Sync complete, dataset reloaded");
-    } catch (e) {
-      console.error("[AnimeDS] Sync error:", e.message);
+    if (isSyncing) {
+      return res.status(409).json({ ok: false, message: "Sync already in progress" });
     }
+    isSyncing = true;
+    lastSyncError = null;
+    const scriptPath = path.join(__dirname, "sync-bangumi.js");
+    const child = spawn(process.execPath, [scriptPath], {
+      cwd: __dirname,
+      env: process.env,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    let stderr = "";
+    child.stderr.on("data", chunk => { stderr += String(chunk); });
+    child.on("close", code => {
+      isSyncing = false;
+      lastSyncAt = new Date().toISOString();
+      if (code === 0) {
+        loadAnimeDataset();
+        console.log("[AnimeDS] Bangumi sync complete, dataset reloaded");
+      } else {
+        lastSyncError = stderr.trim() || `sync exited with code ${code}`;
+        console.error("[AnimeDS] Bangumi sync failed:", lastSyncError);
+      }
+    });
+    child.on("error", err => {
+      isSyncing = false;
+      lastSyncAt = new Date().toISOString();
+      lastSyncError = err.message;
+      console.error("[AnimeDS] Bangumi sync spawn error:", err.message);
+    });
+    res.json({ ok: true, message: "Bangumi sync started, check /api/anime/sync-status" });
   });
 
   app.get("/api/anime/sync-status", async (_req, res) => {
@@ -129,8 +156,12 @@ export function setupAnimeRoutes(app) {
       ok: true,
       loaded: !!animeDataset,
       file_exists: exists,
+      source: animeDataset ? (animeDataset.source || "unknown") : null,
       total: animeDataset ? animeDataset.total : 0,
-      updated_at: animeDataset ? animeDataset.updated_at : null
+      updated_at: animeDataset ? animeDataset.updated_at : null,
+      syncing: isSyncing,
+      last_sync_at: lastSyncAt,
+      last_error: lastSyncError
     });
   });
 

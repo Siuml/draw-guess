@@ -326,7 +326,7 @@ async function advancePhase() {
 function renderVoteTargets(players) {
   const c = WW("ww-vote-targets"); c.innerHTML = "";
   const alive = players.filter(p=>p.alive&&p.name!==S.myName);
-  if (!alive.length) { c.innerHTML="<p style='color:#8a8aaa'>没有可投票目标</p>"; return; }
+  if (!alive.length) { c.innerHTML="<p style='color:var(--ww-dim)'>没有可投票目标</p>"; return; }
   alive.forEach(p => {
     const b = document.createElement("button");
     b.className = "ww-vote-btn"+(S.votedTarget===p.name?" voted":"");
