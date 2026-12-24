@@ -2,6 +2,29 @@
 
 > 依据 `SYSTEM_GLOBAL.md` §14.1 建立。以下历史记录整理自 `g:\邹熙\darw` 的 Git 提交历史与 2026-12-21 工作区现状。
 
+## 2026-12-24（上线《命悬一线 · 二次元线》、首页入口与仓库结构整理）
+
+- **日期时间：** 2026-12-24
+- **关联任务编号：** 命悬一线（Ito）上线与 GitHub 同步
+- **修改的文件列表：**
+  - 新增：`cloudflare/migrations/0002_ito.sql` ~ `0007_ito_avatar_color.sql`、`cloudflare/src/lib/ito-rules.js`、`cloudflare/src/routes/ito.js`、`cloudflare/scripts/fill-anime-cn.mjs`、`cloudflare/scripts/test-ito-rules.mjs`、`docs/命悬一线-二次元线-游戏规则.md`、`web/ito.html`、`web/ito.css`、`web/ito.js`、`web/ito-avatars.js`、`web/ito-scene3d.js`、`web/vendor/three.module.min.js`
+  - 修改：`cloudflare/src/index.js`、`cloudflare/src/routes/anime.js`、`cloudflare/seeds/anime_seed.sql`、`web/index.html`、`README.md`、`docs/changelog.md`
+- **修改内容与原因：**
+  1. 完整接入纯线上《命悬一线 · 二次元线》游戏（5 套独立题库、可配置倒计时、偏差值排名与翻牌前竞猜加分、动漫中文角色检索与玩家新增入库）。
+  2. 新增 16 种动物 Q 版形象（支持换色，移除“梗”角标与香蕉猫，小黄鸭改为普通鸭子）与本地托管 Three.js 3D 中世纪西方奇幻酒馆牌桌 / 领奖台（10 座自适应长桌、四面可隐藏墙体、坐姿酒保、5 分钟不重复避障 NPC、3D 标签自动防重叠）。
+  3. 首页 `web/index.html` 增加 `命悬一线` 入口，同步更新 `README.md` 仓库目录结构说明并推送至 GitHub（目标仓库名：`my-web-game`）。
+- **验证情况：** `node --check` 与 `node --test cloudflare/scripts/test-ito-rules.mjs`（8/8 PASS）；5 人完整流程本地演示通过（房间 `W4HUSV`）；`wrangler deploy --dry-run` 通过。
+
+## 2026-12-21（首页恢复「狼人杀」入口按钮）
+
+- **日期时间：** 2026-12-21 16:16
+- **关联任务编号：** 首页入口调整
+- **修改的文件列表：**
+  - 修改：`web/index.html`、`docs/changelog.md`
+- **修改内容与原因：** 按 Barry 要求在首页（`https://824917.xyz/`）左下角恢复 `狼人杀`（`werewolf.html`）暖奶油色胶囊按钮；`draw.html` 仍保持不在首页显示，需输入完整网址访问。
+- **验证情况：** `npm run deploy` 成功（Version ID `ebff9f9b-90d1-4cef-949e-e31c05fa08af`）；实测 `https://824917.xyz/` 返回 HTTP 200（`hasWW=True`、`hasDraw=False`）。
+- **对应 commit 编号：** 未提交
+
 ## 2026-12-21（恢复全部网址直访，保持首页无跳转链接）
 
 - **日期时间：** 2026-12-21 15:49
