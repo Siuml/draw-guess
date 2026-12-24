@@ -28,19 +28,19 @@ export function registerAnimeRoutes(app) {
         filteredTotal = cntRow?.cnt || 0;
 
         const res = await db.prepare(
-          `SELECT id, name, name_jp, image, COALESCE(NULLIF(anime_en, ''), anime) as anime, favourites
+          `SELECT id, name, name_cn, name_jp, image, COALESCE(NULLIF(anime_en, ''), anime) as anime, favourites
            FROM anime_characters
            WHERE lower(name) LIKE lower(?) OR lower(name_cn) LIKE lower(?) OR lower(name_jp) LIKE lower(?)
               OR lower(anime_en) LIKE lower(?) OR lower(anime) LIKE lower(?) OR lower(anime_jp) LIKE lower(?)
-           ORDER BY RANDOM()
+           ORDER BY CASE WHEN name_cn != '' THEN 0 ELSE 1 END, favourites DESC
            LIMIT ?`
         ).bind(like, like, like, like, like, like, count).all();
         rows = res.results || [];
       } else {
         const res = await db.prepare(
-          `SELECT id, name, name_jp, image, COALESCE(NULLIF(anime_en, ''), anime) as anime, favourites
+          `SELECT id, name, name_cn, name_jp, image, COALESCE(NULLIF(anime_en, ''), anime) as anime, favourites
            FROM anime_characters
-           ORDER BY RANDOM()
+           ORDER BY CASE WHEN name_cn != '' THEN 0 ELSE 1 END, RANDOM()
            LIMIT ?`
         ).bind(count).all();
         rows = res.results || [];
@@ -109,6 +109,68 @@ export function registerAnimeRoutes(app) {
     } catch (e) {
       console.error(JSON.stringify({ event: "anime_status_error", error: e.message }));
       return c.json({ ok: false, message: "Failed to read sync status" }, 500);
+    }
+  });
+
+  // Allow players to add a missing character directly into D1 anime_characters
+  app.post("/api/anime/characters", async (c) => {
+    try {
+      const db = c.env.DB;
+      const body = await c.req.json().catch(() => ({}));
+      const nameCn = String(body.nameCn || body.name || "").trim().slice(0, 40);
+      const anime = String(body.anime || "").trim().slice(0, 60);
+      const nameJp = String(body.nameJp || "").trim().slice(0, 40);
+      const image = String(body.image || "").trim().slice(0, 300);
+
+      if (!nameCn) {
+        return c.json({ ok: false, message: "请输入角色名称" }, 400);
+      }
+
+      // Check existing by Chinese / English / Japanese name (case-insensitive)
+      const existing = await db.prepare(
+        `SELECT id, name, name_cn, name_jp, image, COALESCE(NULLIF(anime_en, ''), anime) as anime, favourites
+         FROM anime_characters
+         WHERE lower(name_cn) = lower(?) OR lower(name) = lower(?) OR lower(name_jp) = lower(?)
+         LIMIT 1`
+      ).bind(nameCn, nameCn, nameCn).first();
+
+      if (existing) {
+        // Backfill name_cn if it was empty
+        if (!existing.name_cn) {
+          await db.prepare("UPDATE anime_characters SET name_cn = ?, updated_at = datetime('now') WHERE id = ?")
+            .bind(nameCn, existing.id).run();
+          existing.name_cn = nameCn;
+        }
+        return c.json({ ok: true, created: false, character: existing });
+      }
+
+      // Allocate a unique ID in the custom namespace (>= 9000001) so it never collides with AniList IDs
+      const maxRow = await db.prepare(
+        "SELECT MAX(id) as max_id FROM anime_characters WHERE id >= 9000000"
+      ).first();
+      const newId = maxRow?.max_id ? Number(maxRow.max_id) + 1 : 9000001;
+
+      await db.prepare(
+        `INSERT INTO anime_characters (id, name, name_cn, name_jp, image, anime, anime_jp, anime_en, favourites, source, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, '', ?, 0, 'user-added', datetime('now'))`
+      ).bind(newId, nameCn, nameCn, nameJp, image, anime, anime).run();
+
+      return c.json({
+        ok: true,
+        created: true,
+        character: {
+          id: newId,
+          name: nameCn,
+          name_cn: nameCn,
+          name_jp: nameJp,
+          image,
+          anime,
+          favourites: 0
+        }
+      });
+    } catch (e) {
+      console.error(JSON.stringify({ event: "anime_add_char_error", error: e.message }));
+      return c.json({ ok: false, message: "添加角色失败" }, 500);
     }
   });
 }
