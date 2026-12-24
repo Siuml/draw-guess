@@ -144,6 +144,36 @@
     .controls button:active {
       transform: translateY(0);
     }
+
+    /* Warm matching navigation pill to Werewolf */
+    .nav-links {
+      position: fixed;
+      left: 18px;
+      bottom: 16px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      border: 1px solid rgba(140, 74, 28, 0.22);
+      background: rgba(255, 248, 234, 0.84);
+      backdrop-filter: blur(6px);
+      color: #8c4a1c;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(140, 74, 28, 0.12);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 250, 240, 0.98);
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body>
@@ -154,6 +184,12 @@
   <div class="title-wrap" id="titleBox">
     <h1>小小的面包</h1>
   </div>
+
+  <nav class="nav-links" aria-label="站点入口">
+    <a href="werewolf.html">狼人杀</a>
+    <a href="ito.html">命悬一线</a>
+    <a href="https://docs.824917.xyz/">智能文档</a>
+  </nav>
 
   <div class="controls">
     <button id="toggleDrift" type="button">暂停飘动</button>
